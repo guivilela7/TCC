@@ -1,0 +1,17 @@
+metrica,linha_de_base_main_2026-06-19,grupo1_pr2_2026-10-29,grupo2_pr3_2026-11-02
+coverage,0.5,19.3,36.5
+line_coverage,0.6,23.5,41.0
+branch_coverage,0.1,11.2,27.3
+lines_to_cover,2186,2193,1960
+uncovered_lines,2172,1677,1157
+conditions_to_cover,1116,1130,935
+uncovered_conditions,1115,1004,680
+alert_status,ERROR,OK,OK
+bugs,0,0,0
+vulnerabilities,0,0,0
+code_smells,30,0,0
+security_hotspots,2,0,0
+sqale_rating,1.0,1.0,1.0
+sqale_debt_ratio,0.2,0.0,0.0
+duplicated_lines_density,1.4,1.4,1.4
+ncloc,6188,,

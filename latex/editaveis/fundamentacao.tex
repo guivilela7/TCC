@@ -1,21 +1,86 @@
 \chapter{Fundamentação teórica}
 
 Ao longo deste capítulo serão descritos tópicos importantes para o entendimento deste trabalho.
-Os conceitos apresentados serão: (i) SQuaRE, (ii) testes de software, (iii) desenvolvimento orientado a testes (TDD), (iv) cobertura de testes,
-(v) análise estática e (vi) a ferramenta SonarQube, utilizada no processo de avaliação.
+Os conceitos apresentados serão: (i) Comunidade que Sustenta a Agricultura, (ii) SQuaRE, (iii) testes de software,
+(iv) cobertura de testes e (v) análise estática.
+
+\section{Comunidade que Sustenta a Agricultura}
+
+\subsection{Agricultura familiar}
+
+No Brasil, a agricultura familiar é definida pela Lei nº 11.326, de 2006, que estabelece as diretrizes da Política Nacional da Agricultura Familiar.
+Segundo a lei, é considerado agricultor familiar quem exerce atividades no meio rural e atende, ao mesmo tempo, a quatro condições:
+não possuir área maior que quatro módulos fiscais; utilizar predominantemente mão de obra da própria família;
+ter um percentual mínimo da renda familiar originado das atividades do próprio estabelecimento; e dirigir o estabelecimento com sua família~\cite{lei11326}.
+Como apresentado no Capítulo~1, esse grupo reúne a maior parte dos estabelecimentos agropecuários do país, mas enfrenta dificuldades para comercializar sua produção.
+
+\subsection{Definição de CSA}
+
+A Comunidade que Sustenta a Agricultura (CSA), do inglês \textit{Community Supported Agriculture}, é um modelo em que consumidores e agricultores
+se organizam em uma comunidade para manter a produção agrícola local, familiar e diversificada~\cite{redecsabrasil}.
+Em vez de comprar cada alimento, os consumidores apoiam de forma contínua a produção como um todo e recebem, em troca, os alimentos colhidos.
+A Rede CSA Brasil resume essa mudança como a passagem da cultura do preço para a cultura do apreço:
+não se paga por cada produto, mas pela possibilidade de o alimento existir~\cite{redecsabrasil}.
+No Brasil, a Rede CSA Brasil iniciou seus trabalhos em 2011, com o objetivo de proteger pequenas propriedades agrícolas
+por meio da formação de CSAs em diferentes localidades~\cite{redecsabrasil}.
+
+\subsection{Modelo de funcionamento}
+
+Na CSA, as necessidades do agricultor são sustentadas por um apoio frequente e ininterrupto dos consumidores,
+o que dá ao agricultor estabilidade para diversificar o cultivo e reduz sua dependência da venda de cada colheita~\cite{redecsabrasil}.
+Em contrapartida, os consumidores aceitam os alimentos da época, de acordo com o que a produção oferece.
+A distribuição é feita sem intermediários: na maior parte das vezes, os próprios agricultores levam os alimentos até pontos de retirada,
+organizados pelos consumidores ligados a cada local~\cite{redecsabrasil}.
+Cada CSA atende a um número limitado de pessoas e, ao atingir sua capacidade, incentiva a formação de uma nova CSA.
+A gestão é compartilhada entre agricultores e consumidores, e os recursos permanecem na própria região, fortalecendo a economia local~\cite{redecsabrasil}.
+
+\subsection{Agricultores e coagricultores}
+
+O modelo envolve dois papéis.
+O agricultor é responsável pela produção, em geral sem agrotóxicos e com cuidado ambiental, e recebe uma remuneração estável e justa pelo seu trabalho.
+O coagricultor é o consumidor que se torna corresponsável pela produção:
+ele contribui periodicamente para sustentar o agricultor, recebe parte da colheita e participa da organização dos pontos de retirada e da gestão da comunidade~\cite{redecsabrasil}.
+É para apoiar essa relação, gerenciando agricultores, coagricultores, cestas e entregas, que o AgroMart foi criado~\cite{lucas2021agromart}.
 
 \section{SQuaRE}
 
-A série ISO/IEC 25000, também denominada SQuaRE, auxilia aqueles desenvolvendo ou adquirindo sistemas e software, ela fornece termos, definições, modelos de referência e guias gerais para requisitos de qualidade.
-Essa é composta por cinco divisões, sendo essas, gerenciamento, modelos, medidas, requisitos e avaliação de qualidade e uma extra para possíveis extensões.
+Nascida da junção e revisão de duas normas anteriores, a ISO/IEC 9126, sobre a qualidade do produto de software~\cite{iso9126},
+e a ISO/IEC 14598, sobre a avaliação do produto de software~\cite{iso14598}.
+Ambas que possuíam uma normativa complementar uma a outra, a primeira definia o modelo de qualidade e as medidas e a segunda, o processo de avaliação.
+No entanto, cada uma era mantida e revisada de forma independente, e esses ciclos de vida separados criaram inconsistências entre as duas.
+Com o intuito de resolver esse problema e reunir os dois conjuntos em uma série única foi criada a série ISO/IEC 25000, também denominada SQuaRE.
 
-Nascida da junção e revisão de duas normas antigas, a ISO/IEC 9126 (qualidade do produto de software) e a ISO/IEC 14598 (avaliação do produto de software),
-ambas que possuíam uma normativa complementar uma a outra, mas sofriam pelos ciclos de vida diferentes entre elas, o que criava inconsistências.
+Essa tem o objetivo de auxiliar aqueles desenvolvendo ou adquirindo sistemas e software, ela fornece termos, definições, modelos de referência e guias gerais para requisitos de qualidade.
+Ela é composta por cinco divisões, sendo essas, gerenciamento, modelos, medidas, requisitos e avaliação de qualidade e uma extra para possíveis extensões.
+A Figura~\ref{fig:square} mostra como essas divisões se organizam na série.
+
+\begin{figure}[htb]
+	\centering
+	\caption{Organização das divisões da série ISO/IEC 25000 (SQuaRE)}
+	\label{fig:square}
+	\begin{tikzpicture}[font=\small, every node/.style={align=center}]
+		% Área externa: divisão de extensão
+		\draw[fill=gray!20] (0, 0) rectangle (14, 8.6);
+		\node at (7, 0.7) {Divisão de Extensão (25050--25099)};
+		% Área interna com as cinco divisões
+		\draw[fill=white] (0.6, 1.4) rectangle (13.4, 8);
+		\draw (4.4, 1.4) -- (4.4, 8);
+		\draw (9.6, 1.4) -- (9.6, 8);
+		\draw (4.4, 5.8) -- (9.6, 5.8);
+		\draw (4.4, 3.6) -- (9.6, 3.6);
+		\node[text width=3.4cm] at (2.5, 4.7) {Divisão de\\Requisitos de\\Qualidade\\2503n};
+		\node[text width=4.8cm] at (7, 6.9) {Divisão de\\Modelos de Qualidade\\2501n};
+		\node[text width=4.8cm] at (7, 4.7) {Divisão de\\Gestão da Qualidade\\2500n};
+		\node[text width=4.8cm] at (7, 2.5) {Divisão de\\Medição da Qualidade\\2502n};
+		\node[text width=3.4cm] at (11.5, 4.7) {Divisão de\\Avaliação da\\Qualidade\\2504n};
+	\end{tikzpicture}
+	\fonte{Adaptado de \citeonline{iso25000guide}.}
+\end{figure}
 
 \subsection{ISO/IEC 2501n - Divisão de modelos de qualidade}
 
-Essa seção da norma apresenta modelos de qualidade detalhados para produtos, qualidade em uso e dados, conta também com guias práticos para o uso dos mesmos modelos.
-É nessa divisão que se encontra a ISO/IEC 25010, principal norma utilizada neste trabalho, responsável por definir as características e subcaracterísticas de qualidade de produto de software.
+Essa seção da norma apresenta modelos de qualidade detalhados para produtos, qualidade em uso e dados, conta também com guias práticos para o uso dos mesmos modelos~\cite{iso25000guide}.
+É nessa divisão que se encontra a ISO/IEC 25010, principal norma utilizada neste trabalho, responsável por definir as características e subcaracterísticas de qualidade de produto de software~\cite{iso25010}.
 
 De acordo com a ISO/IEC 25010, a qualidade de software pode ser avaliada por meio de nove características chave:
 adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, confiabilidade, segurança, proteção, manutenibilidade e portabilidade. Assim, a qualidade de software não é unilateral: varia conforme o ponto de vista e o contexto em que o software é utilizado.
@@ -42,20 +107,18 @@ Enquanto a divisão de modelos (2501n) define o que deve ser avaliado, a divisã
 \subsection{ISO/IEC 2503n - Divisão de requisitos de qualidade}
 
 Essa divisão auxilia na especificação de requisitos de qualidade para um sistema ou produto de software, a partir das necessidades de partes interessadas (\textit{stakeholders}).
-Trata-se de uma etapa anterior à avaliação, na qual são definidos quais níveis de qualidade são esperados antes de qualquer medição ser realizada.
-Embora este trabalho não formalize requisitos de qualidade seguindo essa divisão de forma explícita, o nível mínimo de cobertura de testes definido como meta ao longo da proposta cumpre um papel equivalente, funcionando como um requisito de qualidade estabelecido previamente à execução das medições~\cite{iso25000guide}.
+Trata-se de uma etapa anterior à avaliação, na qual são definidos quais níveis de qualidade são esperados antes de qualquer medição ser realizada~\cite{iso25000guide}.
 
 \subsection{ISO/IEC 2504n - Divisão de avaliação da qualidade}
 
 As normas dessa divisão fornecem requisitos, recomendações e diretrizes para a avaliação de produtos de software, seja essa avaliação conduzida por avaliadores independentes, pelos próprios desenvolvedores ou por qualquer parte interessada.
-Também é nessa divisão que se define o conceito de Módulo de Avaliação, uma forma padronizada de documentar como uma medida específica deve ser avaliada.
-No contexto deste trabalho, essa divisão se relaciona diretamente com o uso do SonarQube como ferramenta de avaliação automatizada, atuando como o avaliador que aplica as medidas definidas na divisão 2502n sobre o código do AgroMart Web~\cite{iso25000guide}.
+Também é nessa divisão que se define o conceito de Módulo de Avaliação, uma forma padronizada de documentar como uma medida específica deve ser avaliada~\cite{iso25000guide}.
 
 \subsection{ISO/IEC 25050-25099 - Divisão de extensão}
 
 Por fim, a divisão de extensão é destinada a normas e relatórios técnicos que tratam de domínios de aplicação específicos, ou que complementam uma ou mais normas já existentes na série SQuaRE.
 Diferentemente das demais divisões, ela não possui um escopo temático fixo, servindo como espaço para a evolução contínua da série conforme novas necessidades de avaliação de qualidade surgem.
-Este trabalho não faz uso direto de normas dessa divisão, mas sua existência reforça o caráter modular e extensível da série SQuaRE~\cite{iso25000guide}.
+Sua existência reforça o caráter modular e extensível da série SQuaRE~\cite{iso25000guide}.
 
 
 % Apresentar os atributos que tornam um código mais legível, manutenível,
@@ -81,10 +144,8 @@ Em testes automatizados, como os escritos neste trabalho, esse julgamento fica r
 
 Testes também podem ser divididos em três fases, que se podem estabelecer como: testes de unidade, de integração e de sistemas.
 O teste de unidade foca nas menores unidades do programa, como funções, procedimentos, métodos e classes.
-O teste de integração tem ênfase na construção da estrutura do sistema, verificando a integração entre partes do código.
+O teste de integração verifica se as unidades funcionam corretamente quando combinadas, exercitando a comunicação entre os módulos e os serviços do sistema.
 Por fim o teste de sistemas avalia o sistema completo, verificando se as funcionalidades especificadas nos documentos de requisitos estão implementadas corretamente~\cite{valente2020engenharia}.
-
-Para a análise feita no AgroMart, o foco está na fase de testes de unidade, utilizada no cálculo da porcentagem da cobertura de testes do código-fonte.
 
 \subsection{Testes funcionais}
 
@@ -105,31 +166,14 @@ A partir da análise da implementação, identificam-se os comandos, desvios con
 %Diferentemente do teste funcional, o teste estrutural, também chamado de teste de caixa-branca, utiliza o conhecimento da estrutura interna do código-fonte para projetar os casos de teste.
 %Nessa abordagem, o objetivo é exercitar caminhos específicos de execução do programa, como comandos, decisões (\textit{branches}) ou condições, a partir da análise do próprio código~\cite{delamaro2007}.
 
-É essa perspectiva estrutural que fundamenta as métricas de cobertura de testes: ao contrário do teste funcional, que avalia se o comportamento observável está correto, o teste estrutural permite quantificar exatamente quais partes do código foram ou não exercitadas durante a execução da suíte de testes~\cite{myers2011art}.
+É essa perspectiva estrutural que fundamenta as métricas de cobertura de testes: ao contrário do teste funcional,
+que avalia se o comportamento observável está correto, o teste estrutural permite quantificar exatamente quais partes do código foram ou não exercitadas durante a execução da suíte de testes~\cite{myers2011art}.
 
-As duas técnicas não são excludentes e, neste trabalho, são empregadas de forma complementar.
-Os testes escritos são testes de unidade, e cada caso de teste é derivado do comportamento esperado da unidade, verificando cenários de sucesso, de falha e de mudança de estado, como no teste funcional.
-Como o projeto não dispõe de uma especificação formal de requisitos, o comportamento esperado de cada unidade é inferido a partir do próprio código, da interface e do uso da aplicação.
-Já a escolha de quais unidades e caminhos testar é orientada pelo critério estrutural: as linhas e condições não exercitadas, apontadas pelo SonarQube, indicam onde faltam casos de teste.
+As duas técnicas não são excludentes e podem ser empregadas de forma complementar.
 Cabe destacar que a cobertura medida é sempre estrutural, independentemente da técnica usada para projetar os casos: ela registra quais partes do código foram executadas pela suíte de testes, mas não se os resultados verificados estavam corretos.
 
-
-\subsection{Desenvolvimento orientado a testes}
-
-O Desenvolvimento Orientado a Testes, do inglês \textit{Test-Driven Development} (TDD), é uma abordagem de desenvolvimento de software na qual a escrita dos testes é feita antes da implementação do código.
-Em vez de escrever o código e depois verificá-lo, o desenvolvedor primeiro define um teste que especifica o comportamento esperado de uma função, executa esse teste, que inevitavelmente falha, já que o código ainda não existe, e só então implementa a função com o objetivo de fazer o teste passar.
-Esse ciclo é frequentemente descrito como \textit{Red-Green-Refactor}: o teste falha (\textit{red}), o código é escrito para fazê-lo passar (\textit{green}) e, em seguida, o código é refatorado mantendo os testes passando~\cite{sommerville2011software}.
-
-Sommerville aponta quatro benefícios centrais do TDD\@.
-O primeiro é a cobertura de código: como cada trecho de funcionalidade implementada corresponde a pelo menos um teste escrito previamente, a cobertura tende a ser mais ampla e intencional do que em projetos onde os testes são escritos após a implementação.
-O segundo é a regressão: a suíte de testes construída incrementalmente ao longo do desenvolvimento serve como proteção automática contra defeitos introduzidos por mudanças futuras no código.
-O terceiro é a depuração simplificada: quando um teste falha, o escopo do problema tende a estar localizado no código recém-escrito, reduzindo o esforço de identificação e correção do defeito.
-O quarto é a documentação: os próprios testes descrevem o comportamento esperado das unidades, funcionando como especificação executável do sistema.~\cite{sommerville2011software}
-
-No contexto do AgroMart Web, o TDD não foi adotado ao longo do histórico de desenvolvimento do projeto, o que contribuiu diretamente para o cenário de baixa cobertura identificado.
-A ausência dessa prática significa que as unidades foram implementadas sem testes associados, tornando o processo de ampliação de cobertura retroativo e mais custoso do que seria em um fluxo orientado a testes desde a origem.
-
 \subsection{Cobertura de testes}
+\label{sec:cobertura}
 
 Pode-se definir cobertura de teste pelo número de comandos executados pelos testes dividido pelo total de comandos do programa.
 Essa fórmula dá o percentual de comandos testados em um programa, ou seja, é a métrica que ajuda a definir o número de testes que precisam ser escritos para um software~\cite{valente2020engenharia}.
@@ -140,22 +184,22 @@ A cobertura de linha avalia, para cada linha de código, se ela foi executada ao
 \textit{line\_coverage} = \frac{LC}{EL}
 \label{eq:lineCoverage}
 \end{equation}
-em que $LC$ representa o número de linhas cobertas (linhas a cobrir menos linhas não cobertas) e $EL$ o total de linhas executáveis do código-fonte~\cite{sonarqube_metricdefs,gallaba_sonarmetrics}.
+em que $LC$ representa o número de linhas cobertas (linhas a cobrir menos linhas não cobertas) e $EL$ o total de linhas executáveis do código-fonte, isto é, as linhas que contêm instruções, também chamadas de linhas a cobrir~\cite{sonarqube_metricdefs,gallaba_sonarmetrics}.
 
 Já a cobertura de condição avalia, em cada linha de código que contenha uma expressão booleana, se essa expressão foi avaliada tanto como verdadeira quanto como falsa ao longo da execução dos testes:
 \begin{equation}
 \textit{condition\_coverage} = \frac{CT + CF}{2B}
 \label{eq:conditionCoverage}
 \end{equation}
-em que $CT$ e $CF$ representam, respectivamente, o número de condições avaliadas como verdadeiras e como falsas ao menos uma vez, e $B$ o total de condições presentes no código~\cite{sonarqube_metricdefs,gallaba_sonarmetrics}.
+em que $CT$ e $CF$ representam, respectivamente, o número de condições avaliadas como verdadeiras e como falsas ao menos uma vez, e $B$ o total de condições presentes nas estruturas condicionais do código; como cada condição pode resultar em verdadeiro ou falso, o denominador considera $2B$ resultados possíveis~\cite{sonarqube_metricdefs,gallaba_sonarmetrics}.
 
 Por fim, a métrica de cobertura exibida pelo SonarQube como resultado final combina as duas métricas anteriores, oferecendo uma resposta mais precisa sobre a extensão com que o código-fonte foi exercitado pelos testes:
 \begin{equation}
-coverage = \frac{CT + LC}{B + EL}
+coverage = \frac{CT + CF + LC}{2B + EL}
 \label{eq:coverageSonar}
 \end{equation}
-onde CT são as condições que foram avaliadas como verdadeiras pelo menos uma vez, LC são a quantidade de linhas cobertas (linhas a cobrir - linhas não cobertas),
-B é o número total de condições e EL é o número de linhas executáveis (linhas a cobrir)~\cite{sonarqube_metricdefs}.
+em que os termos têm o mesmo significado das Equações~\ref{eq:lineCoverage} e~\ref{eq:conditionCoverage}: o numerador soma os resultados de condição e as linhas exercitados pelos testes, e o denominador, todos os resultados de condição e linhas que poderiam ser exercitados~\cite{sonarqube_metricdefs}.
+Nos relatórios do SonarQube, o valor apresentado como condições a cobrir já corresponde a $2B$, ou seja, aos dois resultados possíveis de cada condição.
 
 %Cobertura de testes é uma métrica que ajuda a definir o número de testes que precisamos escrever para um programa.
 %Ela mede o percentual de comandos de um programa que são cobertos por testes, isto é:
@@ -165,7 +209,11 @@ Não existe número mágico ideal para a cobertura e tampouco é esperado que um
 A resposta de quanto um projeto precisa atender varia de projeto a projeto e nunca é um valor fixo,
 ele depende de diversos fatores como a complexidade dos requisitos, quão crítico é a testagem, datas de entrega, entre outros.
 Também deve-se monitorar a evolução dos valores de cobertura e verificar código não testado para entender se é relevante
-e se não possui uma dificuldade alta de ser testado, com isso pesar se deve ser ignorado~\cite{valente2020engenharia}.
+e se não possui uma dificuldade alta de ser testado e com isso pesar se deve ser ignorado~\cite{valente2020engenharia}.
+
+Práticas de desenvolvimento também influenciam esse valor. No TDD, cada teste é escrito antes do código que ele verifica,
+no ciclo conhecido como \textit{Red-Green-Refactor}, de modo que toda funcionalidade nasce
+acompanhada de ao menos um teste e a cobertura tende a ser mais ampla~\cite{sommerville2011software}.
 
 %De acordo com a literatura, essa resposta varia de projeto para projeto e depende de vários fatores, como complexidade dos requisitos, criticidade do projeto, etc.
 %Ao invés de ter um valor fixo, deve-se monitorar a evolução dos valores de cobertura ao longo do tempo e verificar trexos do código
@@ -175,17 +223,12 @@ Dito isso, cobertura de testes não é o mesmo que qualidade de testes, é muito
 Por exemplo, testes que buscam por erros que não acontecem com frequência tem pouco impacto na qualidade do código, mas podem ser utilizados para subir a porcentagem de cobertura do código,
 por isso é preciso criar testes que sejam bem pensados e mais relevantes para a qualidade do código~\cite{fowler2012test}.
 
-O SonarQube adota, por padrão, o \textit{quality gate} denominado \textit{Sonar way}, recomendado pela própria ferramenta e definido como \textit{built-in} e somente leitura.
-Esse \textit{quality gate} segue a abordagem \textit{Clean as You Code}, segundo a qual o foco da avaliação de qualidade deve estar no código \textbf{novo} ou modificado, e não na totalidade do código já existente no repositório~\cite{sonarqube_qualitygates}.
+O SonarQube adota, por padrão, o portão de qualidade (\textit{quality gate}) denominado \textit{Sonar way}, isto é, o conjunto de condições que o código precisa atender para ser aprovado na análise. Esse portão é recomendado pela própria ferramenta, já vem configurado nela e não pode ser alterado.
+Esse portão de qualidade segue a abordagem \textit{Clean as You Code}, segundo a qual o foco da avaliação de qualidade deve estar no código \textbf{novo} ou modificado, e não na totalidade do código já existente no repositório~\cite{sonarqube_qualitygates}.
 Entre suas condições, a mais relevante para este trabalho é a exigência de que a cobertura de testes do código novo seja igual ou superior a 80\%~\cite{sonarqube_qualitygates}.
 
 A documentação oficial justifica essa escolha pela constatação de que concentrar esforço na manutenção de um alto padrão de qualidade sobre código recém-escrito é mais sustentável do que exigir a remediação retroativa de todo o código legado de uma só vez~\cite{sonarqube_qualitygates}.
-Nesse sentido, a própria ferramenta recomenda cautela ao aplicar o mesmo limiar de 80\% sobre o código completo (\textit{overall code}) em bases legadas, já que padrões retroativos rígidos podem tornar o \textit{quality gate} permanentemente reprovado, bloqueando o fluxo de desenvolvimento até que uma refatoração significativa seja concluída~\cite{sonarsource_netguide}.
-
-No caso do AgroMart Web, entretanto, o problema identificado não é um código novo mal testado, mas sim um déficit acumulado de cobertura em praticamente todo o código já existente.
-Por esse motivo, este trabalho opta por utilizar o valor de 80\% como referência de cobertura \textbf{global} do repositório, e não apenas do código novo, divergindo conscientemente da aplicação padrão recomendada pelo \textit{Sonar way}.
-Essa divergência se justifica pela natureza do problema abordado: trata-se de uma dívida técnica pré-existente, e não de uma preocupação com a qualidade de contribuições futuras ao código.
-O valor de 80\% é mantido como referência numérica por ser o padrão de mercado adotado pela ferramenta e reconhecido na literatura como um nível de cobertura considerado aceitável em contextos tradicionais de desenvolvimento~\cite{valente2020engenharia}.
+Nesse sentido, a própria ferramenta recomenda cautela ao aplicar o mesmo limiar de 80\% sobre o código completo em bases legadas, já que padrões retroativos rígidos podem tornar o portão de qualidade permanentemente reprovado, bloqueando o fluxo de desenvolvimento até que uma refatoração significativa seja concluída~\cite{sonarsource_netguide}.
 
 % A cobertura de testes indica a proporção do código exercitada pelos testes
 % automatizados. Ela não garante ausência de defeitos, mas ajuda a identificar
@@ -193,56 +236,7 @@ O valor de 80\% é mantido como referência numérica por ser o padrão de merca
 
 \section{Análise estática}
 
-A análise estática faz a busca por erros comuns no código-fonte, sendo esses erros já estudados e que ocorrem com frequência,
-sendo capaz de procurar por esses erros sem executar o código, exatamente por se basear na previsibilidade deles~\cite{louridas2006}.
+A análise estática examina o código-fonte sem executá-lo, em busca de padrões de erro já conhecidos e recorrentes.
+Como esses erros são previsíveis, eles podem ser detectados apenas a partir da estrutura do código~\cite{louridas2006}.
 
-É a partir dela que avaliamos o código identificando problemas de qualidade, manutenção e confiabilidade de forma antecipada.
-No contexto deste trabalho, ela atua como apoio ao diagnóstico da cobertura de testes,
-fornecendo indicadores que orientam a priorização de melhorias.
-
-% Descrever a ferramenta SonarQube, suas métricas, regras e como ela pode ser
-% usada para apoiar a avaliação da qualidade do código, especialmente na
-% verificação de cobertura de testes, complexidade ciclomática e complexidade
-% cognitiva.
-
-\section{SonarQube}
-
-O SonarQube é uma plataforma de gerenciamento automático da qualidade e análise de segurança de código.
-Ele permite que organizações e indivíduos revisem, monitorem e melhorem a qualidade do código-fonte dos seus projetos,
-identificando problemas como \textit{bugs}, vulnerabilidades e \textit{code smells}, oferecendo medidas para segurança, manutenibilidade, confiabilidade e outros.
-A ferramenta também oferece métricas como cobertura de testes, complexidade ciclomática, complexidade cognitiva e duplicidade de código.
-É uma plataforma web robusta, com suporte multilíngue, integração com diversas ferramentas de desenvolvimento e versionamento como GitHub, Jenkins e GitLab,
-com capacidade de personalização das regras de análise~\cite{sonarqube}.
-
-A plataforma foi utilizada para gerar um relatório completo do repositório \textit{interface-web} do AgroMart; com ele, é possível explorar as métricas do repositório de forma visual e quantitativa,
-observando quais estão positivas e negativas. Assim, é possível entender onde se encontram os problemas do projeto e definir em quais focar.
-
-
-\subsection{Relação entre o SonarQube e a ISO/IEC 25010}
-
-Ao relacionar as métricas apresentadas pelo SonarQube com o modelo de qualidade da ISO/IEC 25010, é possível observar que a ferramenta concentra sua capacidade de avaliação em apenas três das nove características definidas pela norma: confiabilidade, segurança e, principalmente, manutenibilidade, sendo essa última a mais representada, por meio de métricas como complexidade ciclomática, complexidade cognitiva, duplicidade de código e cobertura de testes, com destaque para a subcaracterística de testabilidade, diretamente associada à cobertura de testes e ao foco deste trabalho~\cite{iso25010,sonarqube}.
-
-Essa concentração vem da natureza estática da análise realizada pela ferramenta: por não executar o software em condições reais de uso, o SonarQube não é capaz de avaliar características como adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, proteção e portabilidade, uma vez que a verificação dessas características depende de testes dinâmicos, avaliação humana ou execução em múltiplos ambientes~\cite{iso25010}.
-
-Dessa forma, o recorte deste trabalho em torno da manutenibilidade e, mais especificamente, da testabilidade, não decorre de uma escolha arbitrária, mas do próprio limite de alcance do diagnóstigo da ferramenta utilizada, o que reforça a necessidade de se interpretar os resultados do SonarQube como uma medida parcial, e não integral, da qualidade de um produto de software.
-
-\begin{table}[htb]
-    \centering
-    \caption{Relação entre as métricas do SonarQube e as características/subcaracterísticas da ISO/IEC 25010}
-    \label{tab:metricas-iso25010}
-    \begin{tabular}{p{4cm}p{3.5cm}p{5cm}}
-        \hline
-        \textbf{Métrica do SonarQube} & \textbf{Característica} & \textbf{Subcaracterística} \\
-        \hline
-        Bugs / \textit{Reliability Rating} & Confiabilidade & Maturidade \\
-        Vulnerabilities / \textit{Security Rating} & Segurança & Confidencialidade / Integridade \\
-        Security Hotspots / \textit{Security Review Rating} & Segurança & Não repúdio / Responsabilização \\
-        Code Smells & Manutenibilidade & Modificabilidade \\
-        Complexidade Ciclomática & Manutenibilidade & Analisabilidade \\
-        Complexidade Cognitiva & Manutenibilidade & Analisabilidade / Modificabilidade \\
-        Linhas/Blocos Duplicados & Manutenibilidade & Reusabilidade \\
-        Cobertura de Testes & Manutenibilidade & Testabilidade \\
-        \textit{Technical Debt Ratio} / \textit{Maintainability Rating} & Manutenibilidade & Síntese das subcaracterísticas anteriores \\
-        \hline
-    \end{tabular}
-\end{table}
+A partir dela, é possível identificar antecipadamente problemas de qualidade, manutenção e confiabilidade.

@@ -1,73 +1,162 @@
-\chapter{Proposta}
+\chapter{Ampliação da cobertura de testes do AgroMart \textit{Web}}
+\label{cap:solucao}
 
-Este capítulo apresenta a proposta de melhoria para o repositório \textit{interface-web} do AgroMart,
-elaborada a partir dos resultados da análise estática do repositório realizada com a ferramenta SonarQube.
-O objetivo é definir ações para elevar a qualidade interna do código, com foco em prevenção de falhas e ampliação consistente da cobertura de testes.
-A proposta adota uma abordagem orientada por diagnóstico, iniciando com análise a global do projeto no SonarQube para definição da linha de base das métricas.
-Com esse diagnóstico, as intervenções passam a priorizar unidades fundamentais da aplicação, buscando ampliar a cobertura de forma progressiva e mensurável até um nível mínimo considerado adequado para apoiar manutenção e evolução.
+Este capítulo apresenta a solução desenvolvida para a manutenção do repositório \textit{interface-web}\footnote{Disponível em: \url{https://github.com/AgroMart/interface-web}.}, que contém a aplicação \textit{web} do AgroMart.
+A solução consiste em um conjunto de cinco ações para avaliar o estado do projeto, ampliar a cobertura de testes de forma priorizada e registrar a evolução das métricas de qualidade.
+A Figura~\ref{fig:fluxo-solucao} resume essas ações e a ordem em que são executadas.
 
-%Qual a proposta? Como se forma? O que ela fala?
+\begin{figure}[htb]
+	\centering
+	\caption{Ações que compõem a solução}
+	\label{fig:fluxo-solucao}
+	\begin{tikzpicture}[
+		node distance=0.6cm,
+		every node/.style={font=\small},
+		acao/.style={draw, rounded corners, minimum width=8cm, minimum height=0.9cm, align=center},
+		decisao/.style={draw, diamond, aspect=2.4, align=center, inner sep=1pt},
+		seta/.style={-{Stealth}}
+	]
+		\node[acao] (a1) {1. Análise inicial};
+		\node[acao, below=of a1] (a2) {2. Mapeamento e priorização das unidades};
+		\node[acao, below=of a2] (a3) {3. Implementação dos testes de um grupo};
+		\node[acao, below=of a3] (a4) {4. Acompanhamento das métricas};
+		\node[decisao, below=of a4] (d) {Há outro\\grupo?};
+		\node[acao, below=of d] (a5) {5. Documentação para contribuições futuras};
+		\draw[seta] (a1) -- (a2);
+		\draw[seta] (a2) -- (a3);
+		\draw[seta] (a3) -- (a4);
+		\draw[seta] (a4) -- (d);
+		\draw[seta] (d) -- node[right] {Não} (a5);
+		\draw[seta] (d.west) -- node[above] {Sim} ++(-3.2, 0) |- (a3.west);
+	\end{tikzpicture}
+	\fonte{Elaborado pelo autor.}
+\end{figure}
 
-%Com base no diagnóstico realizado, foram identificados pontos que impactam diretamente a evolução do sistema, como baixa cobertura de testes e
-%ocorrências de \textit{code smells}.
-%A proposta, portanto, sugere ações para tratar desses problemas de forma estruturada e priorizada.
-%
-%As ações sugeridas foram definidas considerando impacto e esforço de implementação, de modo a orientar melhorias progressivas e mensuráveis.
-%Ao final, espera-se fortalecer a base de testes automatizados e tornar o código mais estável e sustentável para futuras evoluções,
-%além de consolidar boas práticas de desenvolvimento com maior foco em qualidade e segurança.
+A primeira ação é a análise inicial do repositório, que estabelece a linha de base das métricas e identifica os principais problemas de qualidade (Seção~\ref{sec:analise-inicial}).
+A segunda é o mapeamento e a priorização das unidades de código, que define a ordem em que os arquivos são testados (Seção~\ref{sec:criterios-priorizacao}).
+A terceira é a implementação dos testes, realizada em três ciclos, um para cada grupo de unidades (Seção~\ref{sec:implementacao-testes}).
+A quarta é o acompanhamento das métricas ao fim de cada ciclo, que indica o efeito dos testes antes de seguir para o próximo grupo (Seção~\ref{sec:acompanhamento}).
+A quinta é a documentação de orientações de teste para contribuições futuras (Seção~\ref{sec:documentacao}).
+Cada ação corresponde a um dos objetivos específicos apresentados no Capítulo~1.
 
+\section{Escolha do repositório}
+\label{sec:escolha-repositorio}
 
-\section{Problemas identificados}
+O AgroMart é composto por diferentes aplicações, como a aplicação \textit{web} de gerenciamento da CSA, o aplicativo móvel e os serviços de apoio à implantação, cada uma mantida em seu próprio repositório.
+Entre elas, este trabalho se concentra no \textit{interface-web}, por dois motivos.
+O primeiro é a afinidade do autor com o desenvolvimento \textit{web}, em comparação com o desenvolvimento para dispositivos móveis.
+O segundo é a situação do repositório: no início do trabalho, ele possuía apenas um teste automatizado, que verificava um único componente.
+Isso o torna um caso representativo do problema descrito no Capítulo~1 e permite acompanhar a evolução da cobertura a partir de um ponto de partida próximo de zero.
 
-Após análise via SonarQube, o principal problema identificado é a baixa cobertura de testes no código-fonte.
-A ferramenta também aponta trinta \textit{code smells}, quantidade que mantém o projeto com classificação A em manutenibilidade e razão de dívida técnica de 0,2\%, motivo pelo qual não foram tratados como prioridade nesta proposta.
-Além disso, foram indicados dois \textit{security hotspots}, trechos de código que exigem revisão manual quanto à segurança, os quais, após análise, foram considerados falsos positivos.
+\section{Análise inicial}
+\label{sec:analise-inicial}
+\label{sec:problemas-identificados}
 
-Dessa forma, o foco desta proposta está na cobertura de testes do código, visto que essa se encontra em apenas 0,5\%,
-indicando que a maior parte do código está sem testes automatizados.
-Esse cenário reduz a confiança para manutenção e evolução do sistema, pois mudanças em unidades fundamentais tendem a ocorrer sem proteção automatizada suficiente contra regressões.
-Assim, o problema priorizado nesta proposta é a baixa cobertura de testes nas unidades de comportamento essenciais da aplicação.
+A análise inicial é feita com o SonarCloud, executado automaticamente pelo GitHub Actions a cada alteração no repositório.
+A análise de 19 de junho de 2026 estabelece a linha de base do trabalho, apresentada na Tabela~\ref{tab:linha-de-base}.
 
-%Listar os principais pontos de melhoria observados no contexto analisado.
+\begin{table}[htb]
+	\centering
+	\caption{Métricas do SonarQube na linha de base}
+	\label{tab:linha-de-base}
+	\begin{tabular}{lr}
+		\hline
+		\textbf{Métrica} & \textbf{Valor} \\
+		\hline
+		Cobertura de testes & 0,5\% \\
+		Cobertura de linhas & 0,6\% (14 de 2.186 linhas) \\
+		Cobertura de condições & 0,1\% (1 de 1.116 condições) \\
+		Defeitos & 0 (classificação A) \\
+		Vulnerabilidades & 0 (classificação A) \\
+		Más práticas de código & 30 \\
+		Dívida técnica & 378 min (razão de 0,2\%) \\
+		Classificação de manutenibilidade & A \\
+		Pontos sensíveis de segurança & 2, nenhum revisado (classificação E) \\
+		Linhas duplicadas & 1,4\% \\
+		Linhas de código & 6.188 \\
+		Portão de qualidade & Reprovado \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor a partir de dados do SonarCloud coletados em 19/06/2026.}
+\end{table}
 
+O principal problema identificado é a cobertura de testes: das 2.186 linhas que contêm instruções, apenas 14 são executadas por algum teste, e das 1.116 condições, apenas uma.
+Na prática, quase todo o código pode ser alterado sem que nenhum teste automatizado indique uma regressão.
+Por isso, a solução se concentra na ampliação da cobertura de testes das unidades essenciais da aplicação.
 
-\section{Ações propostas}
+As demais métricas indicam um projeto em melhor situação.
+A classificação de manutenibilidade do SonarQube é atribuída a partir da razão de dívida técnica, que compara o tempo estimado para corrigir todas as más práticas encontradas com o tempo estimado para desenvolver o código.
+O projeto recebe a nota A, a melhor da escala, quando essa razão é de até 5\%~\cite{sonarqube_metricdefs}.
+No \textit{interface-web}, as 30 más práticas exigem cerca de 6,3 horas de correção, enquanto o desenvolvimento das 6.188 linhas de código é estimado em mais de 3 mil horas, o que resulta em uma razão de 0,2\%.
+Assim, mesmo com 30 ocorrências, o projeto é considerado de boa manutenibilidade, e essas ocorrências não são priorizadas neste trabalho.
 
-As ações propostas estão organizadas em cinco frentes complementares.
-A primeira consiste na configuração e execução de uma análise inicial global no SonarQube, integrada ao GitHub Actions, para identificar e priorizar os pontos mais críticos de qualidade.
-A segunda consiste no mapeamento das unidades do \textit{interface-web} e na definição da ordem em que serão testadas, considerando a quantidade de código não coberto e o custo de testar cada camada da aplicação.
-A terceira consiste na implementação e execução de testes unitários para as unidades selecionadas, ampliando gradualmente a cobertura do código.
-A quarta consiste no acompanhamento da evolução das métricas de cobertura e manutenibilidade no SonarQube, de modo a orientar ciclos contínuos de melhoria.
-A quinta consiste na elaboração de uma documentação de desenvolvimento englobando testes, com orientações de estrutura, padrões de escrita, execução local e em \textit{pipeline}, e critérios mínimos para novas contribuições.
+Os dois pontos sensíveis de segurança apontados pela ferramenta são da mesma regra, que alerta para expressões regulares sujeitas a lentidão excessiva por retrocesso (\textit{backtracking}), um comportamento que pode ser explorado em ataques de negação de serviço.
+As duas expressões validam o formato de endereços de e-mail, uma na tela de acesso e outra na tela de perfil.
+Como são executadas no navegador e apenas sobre o texto digitado pelo próprio usuário, o pior caso é tornar lenta a aba desse usuário, sem afetar o servidor ou outras pessoas.
+Por isso, esses pontos são avaliados como riscos aceitáveis e não são tratados neste trabalho.
+Como ainda não foram marcados como revisados na ferramenta, a classificação de revisão de segurança permanece em E.
 
-%Descrever as intervenções sugeridas para cada problema identificado, com foco
-%em correção, prevenção e padronização.
+\subsection{Métricas acompanhadas}
 
-\section{Priorização}
+Ao relacionar as métricas apresentadas pelo SonarQube com o modelo de qualidade da ISO/IEC 25010, é possível observar que a ferramenta concentra sua capacidade de avaliação em apenas três das nove características definidas pela norma: confiabilidade, segurança e, principalmente, manutenibilidade, sendo essa última a mais representada, por meio de métricas como complexidade ciclomática, complexidade cognitiva, duplicidade de código e cobertura de testes, com destaque para a subcaracterística de testabilidade, diretamente associada à cobertura de testes e ao foco deste trabalho~\cite{iso25010,sonarqube}.
 
-A priorização foi definida por impacto e viabilidade.
-Primeiro, realiza-se o diagnóstico global no SonarQube para construção da linha de base e identificação dos alvos de maior relevância.
-Segundo, concentra-se o esforço na escrita de testes, seguindo a ordem de unidades definida na Seção~\ref{sec:criterios-priorizacao}.
-Terceiro, avalia-se continuamente o efeito das intervenções nas métricas de qualidade para orientar a expansão incremental dos testes.
-Quarto, consolida-se a documentação de desenvolvimento para transformar o ganho pontual em prática recorrente no projeto.
-Com essa ordem, a proposta busca aumentar a cobertura de forma sustentável em todo o projeto, com ganhos progressivos para a qualidade do AgroMart Web.
+Essa concentração vem da natureza estática da análise realizada pela ferramenta: por não executar o software em condições reais de uso, o SonarQube não é capaz de avaliar características como adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, proteção e portabilidade, uma vez que a verificação dessas características depende de testes dinâmicos, avaliação humana ou execução em múltiplos ambientes~\cite{iso25010}.
 
-\subsection{Critérios de priorização das unidades}
+Dessa forma, o recorte deste trabalho em torno da manutenibilidade e, mais especificamente, da testabilidade, não decorre de uma escolha arbitrária, mas do próprio limite de alcance do diagnóstico da ferramenta utilizada, o que reforça a necessidade de se interpretar os resultados do SonarQube como uma medida parcial, e não integral, da qualidade de um produto de software.
+
+A Tabela~\ref{tab:metricas-iso25010} relaciona cada métrica do SonarQube à característica e à subcaracterística da ISO/IEC 25010 que ela avalia.
+Ela também define o recorte deste trabalho: entre essas métricas, a cobertura de testes, ligada à testabilidade, é a métrica acompanhada ao longo dos ciclos,
+enquanto as demais são usadas para descrever o estado do projeto na linha de base.
+
+\begin{table}[htb]
+    \centering
+    \caption[Métricas do SonarQube e características da ISO/IEC 25010]{Relação entre as métricas do SonarQube e as características/subcaracterísticas da ISO/IEC 25010}
+    \label{tab:metricas-iso25010}
+    \begin{tabular}{p{4cm}p{3.5cm}p{5cm}}
+        \hline
+        \textbf{Métrica do SonarQube} & \textbf{Característica} & \textbf{Subcaracterística} \\
+        \hline
+        Defeitos / classificação de confiabilidade & Confiabilidade & Maturidade \\
+        Vulnerabilidades / classificação de segurança & Segurança & Confidencialidade / Integridade \\
+        Pontos sensíveis de segurança / classificação de revisão de segurança & Segurança & Não repúdio / Responsabilização \\
+        Más práticas de código & Manutenibilidade & Modificabilidade \\
+        Complexidade ciclomática & Manutenibilidade & Analisabilidade \\
+        Complexidade cognitiva & Manutenibilidade & Analisabilidade / Modificabilidade \\
+        Linhas e blocos duplicados & Manutenibilidade & Reusabilidade \\
+        Cobertura de testes & Manutenibilidade & Testabilidade \\
+        Razão de dívida técnica / classificação de manutenibilidade & Manutenibilidade & Síntese das subcaracterísticas anteriores \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Meta de cobertura}
+
+No caso do AgroMart \textit{Web}, o problema identificado não é um código novo mal testado, mas sim um déficit acumulado de cobertura em praticamente todo o código já existente.
+Por esse motivo, este trabalho opta por utilizar o valor de 80\% como referência de cobertura \textbf{global} do repositório, e não apenas do código novo, divergindo conscientemente da aplicação padrão recomendada pelo \textit{Sonar way}, descrita na Seção~\ref{sec:cobertura}.
+Essa divergência se justifica pela natureza do problema abordado: trata-se de uma dívida técnica pré-existente, e não de uma preocupação com a qualidade de contribuições futuras ao código.
+O valor de 80\% é mantido como referência numérica por ser o padrão de mercado adotado pela ferramenta e reconhecido na literatura como um nível de cobertura considerado aceitável em contextos tradicionais de desenvolvimento~\cite{valente2020engenharia}.
+Embora não siga formalmente a divisão de requisitos de qualidade da SQuaRE (2503n), essa meta cumpre um papel equivalente,
+funcionando como um requisito de qualidade estabelecido antes da execução das medições.
+
+\section{Mapeamento e priorização das unidades}
 \label{sec:criterios-priorizacao}
 
-A ordem de implementação dos testes parte dos dados de cobertura extraídos do SonarQube para cada arquivo do repositório, na linha de base coletada em 15 de outubro de 2026.
-Para cada arquivo, considerou-se a soma de linhas e condições não cobertas por testes, já que esses dois são os elementos que compõem a métrica de cobertura calculada pela ferramenta (Equação~\ref{eq:coverageSonar}).
+Nesta ação, o mapeamento consiste em levantar as unidades de código do repositório (os arquivos de lógica em JavaScript, os componentes e as páginas) e associar a cada uma a quantidade de linhas e condições ainda não cobertas por testes.
+A partir desse levantamento, a priorização define a ordem em que as unidades são testadas.
+
+A ordem de implementação dos testes parte dos dados de cobertura extraídos do SonarQube para cada arquivo do repositório, na linha de base coletada em 19 de junho de 2026.
+Para cada arquivo, considera-se a soma de linhas e condições não cobertas por testes, já que esses dois são os elementos que compõem a métrica de cobertura calculada pela ferramenta (Equação~\ref{eq:coverageSonar}).
 
 Ordenar os arquivos apenas por essa soma, no entanto, colocaria no início da fila as páginas da aplicação, que concentram a maior quantidade de código não coberto, mas também são as unidades mais custosas de testar, por dependerem ao mesmo tempo do gerenciamento de estado, das rotas e da comunicação com a API.
-Por isso, os arquivos foram organizados em três grupos, de acordo com sua camada na arquitetura da aplicação, e serão testados nesta ordem:
+Por isso, os arquivos são organizados em três grupos, de acordo com sua camada na arquitetura da aplicação, e testados nesta ordem:
 
 \begin{enumerate}
-	\item \textbf{Lógica em JavaScript}: módulos de gerenciamento de estado (\textit{stores} do Pinia), serviços de comunicação com a API, utilitários e configuração de rotas. Por conterem lógica sem dependência da interface, permitem testes unitários isolados e concentram parte relevante da complexidade do projeto, além de funções críticas como a autenticação. As simulações criadas nesta etapa, como a da API, poderão ser reaproveitadas nas etapas seguintes;
+	\item \textbf{Lógica em JavaScript}: módulos de gerenciamento de estado (\textit{stores} do Pinia), serviços de comunicação com a API, utilitários e configuração de rotas. Por conterem lógica sem dependência da interface, permitem testes unitários isolados e concentram parte relevante da complexidade do projeto, além de funções críticas como a autenticação. As simulações criadas nesta etapa, como a da API, são reaproveitadas nas etapas seguintes;
 	\item \textbf{Componentes}: componentes reutilizáveis da interface, começando pelos formulários, que apresentam o maior número de condições não cobertas;
 	\item \textbf{Páginas}: telas completas da aplicação, que combinam componentes, estado e rotas, testadas por último por exigirem o maior número de dependências simuladas.
 \end{enumerate}
 
-Dentro de cada grupo, os arquivos foram ordenados pela soma de linhas e condições não cobertas, da maior para a menor.
+Dentro de cada grupo, os arquivos são ordenados pela soma de linhas e condições não cobertas, da maior para a menor.
 Ao todo, são 3.287 elementos não cobertos, dos quais 846 (26\%) estão no grupo de lógica, 865 (26\%) nos componentes e 1.576 (48\%) nas páginas.
 A Tabela~\ref{tab:priorizacao} apresenta a ordem resultante.
 
@@ -118,5 +207,49 @@ A Tabela~\ref{tab:priorizacao} apresenta a ordem resultante.
 	\fonte{Elaborado pelo autor a partir de dados do SonarCloud coletados em 19/06/2026. Linhas e condições indicam os elementos não cobertos por testes.}
 \end{table}
 
-%Organizar as ações por ordem de impacto ou urgência, facilitando a execução
-%da proposta.
+O arquivo \texttt{utils/performance.js}, primeiro da ordem, e \texttt{components/HelloWorld.vue}, do grupo 2, não recebem testes por não serem utilizados
+pela aplicação, conforme descrito na Seção~\ref{sec:codigo-nao-utilizado}.
+
+\section{Implementação dos testes}
+\label{sec:implementacao-testes}
+
+Os testes são escritos na fase de testes de unidade, que é a considerada no cálculo da cobertura de testes do código-fonte.
+As técnicas funcional e estrutural, descritas no Capítulo~2, são empregadas de forma complementar.
+Cada caso de teste é derivado do comportamento esperado da unidade, verificando cenários de sucesso, de falha e de mudança de estado, como no teste funcional.
+Como o projeto não dispõe de uma especificação formal de requisitos, o comportamento esperado de cada unidade é inferido a partir do próprio código, da interface e do uso da aplicação.
+Já a escolha de quais unidades e caminhos testar é orientada pelo critério estrutural: as linhas e condições não exercitadas, apontadas pelo SonarQube, indicam onde faltam casos de teste.
+
+Como o Desenvolvimento Orientado a Testes (TDD) não foi adotado ao longo do desenvolvimento do AgroMart \textit{Web}, os testes deste trabalho
+são escritos depois da implementação, o que torna o aumento da cobertura retroativo e mais difícil do que em um fluxo orientado a testes desde a origem.
+
+Os testes são escritos com o Jest e, nos componentes e páginas, com o Vue Test Utils, que monta cada componente com a biblioteca de interface Vuetify, como na aplicação.
+A comunicação com a API é sempre simulada, de modo que os testes não dependem de um servidor em execução.
+Cada grupo de unidades da Seção~\ref{sec:criterios-priorizacao} é implementado em um ciclo próprio, e os testes de cada ciclo são integrados ao repositório em um \textit{pull request} separado.
+
+\subsection{Código não utilizado}
+\label{sec:codigo-nao-utilizado}
+
+Durante a escrita dos testes, identifica-se também código que não é utilizado pela aplicação.
+O arquivo \texttt{utils/performance.js} não é importado por nenhum outro módulo, e o componente
+\texttt{HelloWorld.vue} é um resquício do modelo inicial gerado pelo Vue CLI.
+Além deles, partes de \texttt{utils/offline.js}, como as rotinas de compressão e de estimativa de uso
+de dados, e de \texttt{services/api.js}, como as consultas de planos e de assinantes, estão
+implementadas, mas não são chamadas em nenhum ponto do código.
+Optou-se por manter esses trechos no repositório e apenas documentá-los, sem escrever testes para eles:
+testar código que não é executado aumentaria a cobertura sem trazer ganho de qualidade.
+Como continuam contabilizados pelo SonarQube, esses trechos limitam a cobertura máxima alcançável;
+apenas os dois arquivos sem uso somam 184 dos 3.302 elementos a cobrir (linhas e condições), cerca de 5,6\%.
+
+\section{Acompanhamento das métricas}
+\label{sec:acompanhamento}
+
+Ao fim de cada ciclo, os testes do grupo são enviados ao repositório em um \textit{pull request}, e o GitHub Actions executa a suíte de testes com coleta de cobertura e, em seguida, a análise do SonarCloud.
+Os valores de cobertura do projeto são obtidos pela API pública da ferramenta e comparados com os da linha de base e dos ciclos anteriores.
+Esse acompanhamento permite verificar o efeito de cada ciclo antes de seguir para o próximo grupo, e seus resultados são apresentados no Capítulo~\ref{cap:resultados}.
+
+\section{Documentação para contribuições futuras}
+\label{sec:documentacao}
+
+A última ação consiste na elaboração de uma documentação de desenvolvimento voltada a testes, com orientações sobre a estrutura dos arquivos de teste, os padrões de escrita adotados,
+a execução local e no fluxo de integração contínua, e critérios mínimos para novas contribuições.
+% Completar após a elaboração da documentação.

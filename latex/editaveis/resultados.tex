@@ -1,0 +1,100 @@
+\chapter{Resultados}
+\label{cap:resultados}
+
+Este capítulo apresenta a evolução das métricas do \textit{interface-web} ao longo dos ciclos de testes,
+partindo de um cenário sem avaliação de qualidade.
+
+\section{Linha de base}
+
+Na linha de base, coletada em 19 de junho de 2026, o repositório tinha cobertura de 0,5\%:
+das 2.186 linhas a cobrir, 14 eram cobertas, e das 1.116 condições, apenas uma.
+%O \textit{quality gate} estava reprovado.
+A Figura~\ref{fig:sonar-linha-de-base} mostra o painel do SonarCloud para todo o código do repositório nessa análise.
+
+\begin{figure}[htb]
+	\centering
+	\caption{Painel do SonarCloud na linha de base, considerando todo o código}
+	\label{fig:sonar-linha-de-base}
+	\includegraphics[width=0.85\textwidth]{figuras/sonar_linha_de_base.eps}
+	\fonte{SonarCloud, análise da \textit{branch} \texttt{main} em 19/06/2026.}
+\end{figure}
+
+\section{Evolução por ciclo}
+\label{sec:evolucao-ciclos}
+
+% Preencher cada linha com os dados do SonarCloud após o PR de cada grupo.
+\begin{table}[htb]
+	\centering
+	\footnotesize
+	\caption{Evolução das métricas de cobertura por ciclo de testes}
+	\label{tab:evolucao}
+	\begin{tabular}{lrrrr}
+		\hline
+		\textbf{Etapa} & \textbf{Testes} & \textbf{Linhas (\%)} & \textbf{Condições (\%)} & \textbf{Cobertura (\%)}\\
+		\hline
+		Linha de base & 1 & 0,6 & 0,1 & 0,5 \\
+		Grupo 1 -- Lógica em JavaScript & 182 & 23,5 & 11,2 & 19,3 \\
+		Grupo 2 -- Componentes & 302 & 41,0 & 27,3 & 36,5 \\
+		Grupo 3 -- Páginas & -- & -- & -- & -- \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor a partir de dados do SonarCloud. Os valores dos Grupos 1 e 2 referem-se às análises dos \textit{pull requests} que incorporaram os testes. O número de testes é acumulado e foi obtido pelo Jest.}
+\end{table}
+
+\subsection{Grupo 1 -- Lógica em JavaScript}
+
+O primeiro ciclo testou os módulos de lógica da aplicação: os \textit{stores} do Pinia, os serviços de comunicação com a API,
+o utilitário de funcionamento sem conexão e a guarda de rotas.
+Foram escritos 181 testes, e a cobertura do projeto passou de 0,5\% para 19,3\%.
+A cobertura de linhas subiu de 0,6\% para 23,5\%, com as linhas não cobertas caindo de 2.172 para 1.677.
+A cobertura de condições subiu de 0,1\% para 11,2\%, com as condições não cobertas caindo de 1.115 para 1.004.
+A Figura~\ref{fig:sonar-grupo1} mostra o painel da análise do \textit{pull request}.
+Nele, os demais indicadores, como os problemas de manutenibilidade e os pontos sensíveis de segurança, aparecem zerados porque a análise de um \textit{pull request} considera apenas o código que ele altera; esses valores não são comparáveis aos da linha de base.
+
+\begin{figure}[htb]
+	\centering
+	\caption{Painel do SonarCloud na análise do \textit{pull request} do Grupo 1}
+	\label{fig:sonar-grupo1}
+	\includegraphics[width=0.85\textwidth]{figuras/sonar_grupo1_pr2.eps}
+	\fonte{SonarCloud, análise do \textit{pull request} \#2 em 29/10/2026.}
+\end{figure}
+
+No relatório local do Jest, todos os \textit{stores} e a guarda de rotas atingiram 100\% de cobertura.
+O arquivo \texttt{services/api.js} chegou a 85\% de linhas e \texttt{utils/offline.js} a 64\%, pois os trechos não utilizados pela aplicação não receberam testes,
+assim como o arquivo \texttt{utils/performance.js}, conforme a Seção~\ref{sec:codigo-nao-utilizado}.
+
+Os valores do SonarCloud foram obtidos pela API pública da ferramenta, na análise do \textit{pull request} que incorporou os testes.
+Nessa análise, o portão de qualidade considera apenas o código alterado pelo \textit{pull request}.
+O total de elementos a cobrir também aumentou levemente, de 2.186 para 2.193 linhas e de 1.116 para 1.130 condições,
+porque a guarda de rotas passou a integrar o relatório de cobertura gerado pelo Jest.
+
+\subsection{Grupo 2 -- Componentes}
+
+O segundo ciclo testou os componentes reutilizáveis da interface: os formulários de cestas, produtos e entrega,
+os \textit{cards} de cestas e produtos, os componentes de carregamento e de estado vazio, o \textit{layout} padrão e o componente raiz da aplicação.
+Foram escritos 120 testes, totalizando 302, e a cobertura do projeto passou de 19,3\% para 36,5\%.
+A cobertura de linhas subiu de 23,5\% para 41,0\%, e a de condições, de 11,2\% para 27,3\%.
+
+No relatório local do Jest, todos os componentes testados ficaram acima de 93\% de cobertura de linhas.
+O componente \texttt{HelloWorld.vue} não recebeu testes por não ser utilizado pela aplicação, conforme a Seção~\ref{sec:codigo-nao-utilizado}.
+
+% Inserir aqui a figura do painel do SonarCloud para o pull request do Grupo 2.
+
+Diferentemente do ciclo anterior, o total de elementos a cobrir diminuiu: de 2.193 para 1.960 linhas e de 1.130 para 935 condições.
+Como nenhum código da aplicação foi alterado, a diferença vem da forma como o relatório de cobertura do Jest contabiliza os arquivos \texttt{.vue}.
+Comparando os relatórios dos dois ciclos, apenas os componentes carregados pelos novos testes tiveram a contagem alterada;
+o formulário de cestas, por exemplo, passou de 102 para 52 linhas e de 79 para 28 condições, enquanto os arquivos ainda não testados mantiveram a contagem anterior.
+Parte do aumento percentual deste ciclo decorre, portanto, da redução do denominador, e não apenas de novos trechos cobertos.
+Em números absolutos, as linhas cobertas passaram de 516 para 803, e as condições cobertas, de 126 para 255.
+Como as páginas ainda não foram carregadas por nenhum teste, é esperado que a contagem delas também mude no próximo ciclo.
+
+\subsection{Grupo 3 -- Páginas}
+% Idem.
+
+\section{Comportamentos inesperados encontrados}
+% Lista curta dos defeitos observados durante a escrita dos testes, sem correção,
+% registrados nos próprios testes. Só incluir se o orientador concordar.
+
+\section{Discussão}
+% O que os números significam: o que passou a ser coberto, o que continua sem cobertura
+% (páginas, código não utilizado) e por quê; limites da métrica (cobertura não é qualidade de testes).

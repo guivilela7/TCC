@@ -1,12 +1,27 @@
-﻿\chapter{Ferramentas e métodos}
+﻿\chapter{Metodologia}
+\label{cap:metodologia}
+
+\section{Natureza da pesquisa}
+
+A metodologia adotada neste trabalho é de natureza \textbf{exploratória}, com foco em diagnóstico e melhoria incremental da cobertura de testes no AgroMart \textit{Web}.
+Assim, o estudo não se caracteriza como experimento controlado, pois não há manipulação de grupos, variáveis independentes e dependentes ou comparação estatística entre tratamentos.
+
+A execução do trabalho é organizada em ciclos de diagnóstico e intervenção técnica, descritos no Capítulo~\ref{cap:solucao}.
+Dessa forma, os resultados apresentados representam evidências de evolução técnica obtidas durante a exploração do problema e a aplicação de incrementos de teste.
+
+\section{Critérios para uso de literatura cinza}
+
+Além da literatura acadêmica tradicional, este trabalho recorre de forma deliberada e pontual a fontes de \textit{literatura cinza} — materiais técnicos não submetidos a revisão por pares, como documentação oficial de ferramentas, guias técnicos publicados por fabricantes de software e apresentações técnicas de profissionais da área~\cite{sonarqube_qualitygates,sonarsource_netguide,gallaba_sonarmetrics}.
+A adoção desse tipo de fonte se justifica pela natureza de parte do objeto de estudo: aspectos operacionais específicos de ferramentas de mercado, como o cálculo exato das métricas de cobertura do SonarQube ou a lógica de funcionamento de seus portões de qualidade, raramente são tratados em profundidade por publicações acadêmicas revisadas por pares, sendo documentados primariamente pelos próprios fabricantes e por profissionais que utilizam essas ferramentas no cotidiano de desenvolvimento.
+Nesses casos, a literatura cinza foi utilizada como fonte complementar à literatura acadêmica, nunca como substituta, e sempre creditada explicitamente às suas fontes originais, preservando a rastreabilidade das afirmações técnicas apresentadas neste e nos demais capítulos deste trabalho.
 
 \section{Ferramentas}
 
-As ferramentas utilizadas neste trabalho foram selecionadas para cobrir análise de qualidade, implementação de testes e versionamento do código no contexto do \textit{AgroMart Web}.
+As ferramentas utilizadas neste trabalho foram selecionadas para cobrir análise de qualidade, implementação de testes e versionamento do código no contexto do AgroMart \textit{Web}.
 
 \begin{itemize}
-	\item \textbf{SonarQube}: utilizado para análise estática e acompanhamento de métricas de qualidade, com foco em cobertura de testes, \textit{code smells}, duplicidade e indicadores de manutenibilidade~\cite{sonarqube};
-	\item \textbf{Vue.js}: \textit{framework} JavaScript utilizado no desenvolvimento do \textit{AgroMart Web}, em conjunto com o Vuetify (componentes de interface), o Vue Router (rotas) e o Pinia (gerenciamento de estado), o que define a estrutura das unidades a serem testadas;
+	\item \textbf{SonarQube}: utilizado para análise estática e acompanhamento de métricas de qualidade, com foco em cobertura de testes, más práticas de código (\textit{code smells}), duplicidade e indicadores de manutenibilidade~\cite{sonarqube};
+	\item \textbf{Vue.js}: \textit{framework} JavaScript utilizado no desenvolvimento do AgroMart \textit{Web}, em conjunto com o Vuetify (componentes de interface), o Vue Router (rotas) e o Pinia (gerenciamento de estado), o que define a estrutura das unidades a serem testadas;
 	\item \textbf{Jest}: utilizado como executor de testes, asserções e coleta de cobertura no projeto, por meio dos \textit{scripts} \textit{test} e \textit{test:coverage};
 	\item \textbf{Vue Test Utils}: biblioteca oficial para testes de componentes Vue, utilizada para montar os componentes em um ambiente de navegador simulado (\textit{jsdom}) e interagir com eles durante os testes;
 	\item \textbf{Git e GitHub}: utilizados para controle de versão, organização das contribuições e revisão das alterações por meio de \textit{pull requests};
@@ -15,28 +30,19 @@ As ferramentas utilizadas neste trabalho foram selecionadas para cobrir análise
 
 Além dessas ferramentas, também foram utilizados os scripts nativos do projeto para execução local dos testes e validação incremental das alterações.
 
-\section{Metodologia}
+\subsection{SonarQube}
 
-A metodologia adotada neste trabalho é de natureza \textbf{exploratória}, com foco em diagnóstico e melhoria incremental da cobertura de testes no AgroMart Web.
-Assim, o estudo não se caracteriza como experimento controlado, pois não há manipulação de grupos, variáveis independentes e dependentes ou comparação estatística entre tratamentos.
+O SonarQube é uma plataforma de gerenciamento automático da qualidade e análise de segurança de código.
+Ele permite que organizações e indivíduos revisem, monitorem e melhorem a qualidade do código-fonte dos seus projetos,
+identificando problemas como defeitos, vulnerabilidades e más práticas de código, oferecendo medidas para segurança, manutenibilidade, confiabilidade e outros.
+A ferramenta também oferece métricas como cobertura de testes, complexidade ciclomática, complexidade cognitiva e duplicidade de código.
+É uma plataforma \textit{web} robusta, com suporte multilíngue, integração com diversas ferramentas de desenvolvimento e versionamento como GitHub, Jenkins e GitLab,
+com capacidade de personalização das regras de análise~\cite{sonarqube}.
 
-A condução metodológica foi organizada em ciclos de exploração e intervenção técnica:
-
-\begin{enumerate}
-	\item \textbf{Diagnóstico inicial}: execução de análise global no SonarQube para estabelecer a linha de base das métricas e identificar os problemas prioritários;
-	\item \textbf{Mapeamento de unidades fundamentais}: análise do código para identificar unidades de comportamento essenciais ao funcionamento da aplicação;
-	\item \textbf{Incremento de testes}: escrita e execução de testes unitários nas unidades priorizadas, com validação local e em \textit{workflow} de \textit{CI};
-	\item \textbf{Registro dos resultados}: comparação das métricas antes e depois de cada incremento, principalmente cobertura de testes e manutenibilidade;
-	\item \textbf{Consolidação}: sistematização das decisões e práticas em documentação de desenvolvimento para apoiar contribuições futuras.
-\end{enumerate}
-
-Dessa forma, os resultados apresentados representam evidências de evolução técnica obtidas durante a exploração do problema e a aplicação de incrementos de teste.
-
-\subsection{Critérios para uso de literatura cinza}
-
-Além da literatura acadêmica tradicional, este trabalho recorre de forma deliberada e pontual a fontes de \textit{literatura cinza} — materiais técnicos não submetidos a revisão por pares, como documentação oficial de ferramentas, guias técnicos publicados por fabricantes de software e apresentações técnicas de profissionais da área~\cite{sonarqube_qualitygates,sonarsource_netguide,gallaba_sonarmetrics}.
-A adoção desse tipo de fonte se justifica pela natureza de parte do objeto de estudo: aspectos operacionais específicos de ferramentas de mercado, como o cálculo exato das métricas de cobertura do SonarQube ou a lógica de funcionamento de seus \textit{quality gates}, raramente são tratados em profundidade por publicações acadêmicas revisadas por pares, sendo documentados primariamente pelos próprios fabricantes e por profissionais que utilizam essas ferramentas no cotidiano de desenvolvimento.
-Nesses casos, a literatura cinza foi utilizada como fonte complementar à literatura acadêmica, nunca como substituta, e sempre creditada explicitamente às suas fontes originais, preservando a rastreabilidade das afirmações técnicas apresentadas neste e nos demais capítulos deste trabalho.
+Neste trabalho, a ferramenta é utilizada na sua versão em nuvem, o SonarCloud, para gerar relatórios do repositório \textit{interface-web} do AgroMart.
+Do ponto de vista da SQuaRE, ela atua como ferramenta de apoio à avaliação (divisão 2504n): aplica automaticamente medidas da divisão 2502n sobre o código,
+mas cabe ao desenvolvedor interpretar os resultados gerados~\cite{iso25000guide}.
+Com eles, é possível explorar as métricas do repositório de forma visual e quantitativa, entender onde se encontram os problemas do projeto e definir em quais focar.
 
 \section{Cronograma}
 
@@ -58,5 +64,3 @@ A Tabela a seguir apresenta o cronograma planejado para o TCC 2, considerando o 
 11/12 a 14/12 & Fechamento do trabalho, preparação para entrega/defesa e submissão da versão final. \\ \hline
 \end{tabular}
 \end{table}
-
-
