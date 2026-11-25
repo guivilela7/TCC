@@ -2,7 +2,7 @@
 \label{cap:solucao}
 
 Este capítulo apresenta a solução desenvolvida para a manutenção do repositório \textit{interface-web}\footnote{Disponível em: \url{https://github.com/AgroMart/interface-web}.}, que contém a aplicação \textit{web} do AgroMart.
-A solução consiste em um conjunto de cinco ações para avaliar o estado do projeto, ampliar a cobertura de testes de forma priorizada e registrar a evolução das métricas de qualidade.
+A solução consiste em um conjunto de cinco ações para avaliar o estado do projeto, ampliar a cobertura de testes e registrar a evolução das métricas de qualidade.
 A Figura~\ref{fig:fluxo-solucao} resume essas ações e a ordem em que são executadas.
 
 \begin{figure}[htb]
@@ -130,6 +130,7 @@ enquanto as demais são usadas para descrever o estado do projeto na linha de ba
 \end{table}
 
 \subsection{Meta de cobertura}
+\label{sec:meta-cobertura}
 
 No caso do AgroMart \textit{Web}, o problema identificado não é um código novo mal testado, mas sim um déficit acumulado de cobertura em praticamente todo o código já existente.
 Por esse motivo, este trabalho opta por utilizar o valor de 80\% como referência de cobertura \textbf{global} do repositório, e não apenas do código novo, divergindo conscientemente da aplicação padrão recomendada pelo \textit{Sonar way}, descrita na Seção~\ref{sec:cobertura}.
@@ -226,6 +227,20 @@ Os testes são escritos com o Jest e, nos componentes e páginas, com o Vue Test
 A comunicação com a API é sempre simulada, de modo que os testes não dependem de um servidor em execução.
 Cada grupo de unidades da Seção~\ref{sec:criterios-priorizacao} é implementado em um ciclo próprio, e os testes de cada ciclo são integrados ao repositório em um \textit{pull request} separado.
 
+\subsection{Testes de caracterização}
+\label{sec:uso-caracterizacao}
+
+Como o AgroMart \textit{Web} se enquadra na definição de código legado de Feathers, por não possuir testes, parte dos testes escritos segue a abordagem de testes de caracterização (Seção~\ref{sec:testes-caracterizacao}).
+Na maioria dos casos, o comportamento observado coincide com o esperado, e o teste é escrito normalmente.
+Quando o teste revela um comportamento que diverge do que a interface sugere, como uma tela que informa sucesso sem salvar os dados,
+ele passa a afirmar o comportamento atual, e um comentário no próprio teste, iniciado por ``Teste de caracterização'', descreve a divergência.
+
+O código da aplicação não é alterado nesses casos.
+A correção dos defeitos está fora do escopo deste trabalho, cujo foco é ampliar a cobertura e tornar o comportamento atual verificável.
+Além disso, corrigir um comportamento antes de ele estar coberto por testes seria justamente o tipo de mudança arriscada que essa abordagem busca evitar.
+Quando um desses defeitos for corrigido, o teste correspondente falhará e precisará ser atualizado, o que torna a mudança de comportamento explícita.
+Ao todo, são escritos 32 testes de caracterização, distribuídos em 15 arquivos de teste, cujos achados são apresentados no Capítulo~\ref{cap:resultados}.
+
 \subsection{Código não utilizado}
 \label{sec:codigo-nao-utilizado}
 
@@ -250,6 +265,19 @@ Esse acompanhamento permite verificar o efeito de cada ciclo antes de seguir par
 \section{Documentação para contribuições futuras}
 \label{sec:documentacao}
 
-A última ação consiste na elaboração de uma documentação de desenvolvimento voltada a testes, com orientações sobre a estrutura dos arquivos de teste, os padrões de escrita adotados,
-a execução local e no fluxo de integração contínua, e critérios mínimos para novas contribuições.
-% Completar após a elaboração da documentação.
+A última ação consiste na elaboração de uma documentação de desenvolvimento voltada a testes, para que o ganho de cobertura se mantenha nas contribuições seguintes.
+A documentação é um guia de testes incluído no próprio repositório, no arquivo \texttt{docs/TESTES.md}, e referenciado no arquivo de apresentação do projeto (\texttt{README.md}).
+O guia é organizado nos seguintes tópicos:
+
+\begin{itemize}
+	\item \textbf{Execução}: comandos para executar a suíte localmente, com e sem coleta de cobertura, e descrição das etapas executadas pelo GitHub Actions a cada \textit{pull request};
+	\item \textbf{Organização}: estrutura da pasta de testes, que espelha a do código-fonte, e convenção de nomes dos arquivos;
+	\item \textbf{Funções auxiliares}: descrição das funções criadas durante o trabalho para montar componentes e páginas com a biblioteca de interface, o gerenciamento de estado e as rotas;
+	\item \textbf{Escrita por camada}: exemplos de testes para \textit{stores}, componentes e páginas;
+	\item \textbf{Boas práticas}: recomendações como descrever o comportamento no nome do teste, simular apenas a comunicação com a API, usar dados no formato real devolvido por ela e evitar dependências do relógio do sistema;
+	\item \textbf{Testes de caracterização}: como identificar esses testes e o que fazer ao corrigir um dos defeitos registrados por eles;
+	\item \textbf{Critérios mínimos para contribuições}: todo \textit{pull request} que altere o código deve incluir testes para o comportamento novo ou alterado, passar em toda a suíte e atingir pelo menos 80\% de cobertura no código novo, condição do portão de qualidade padrão do SonarQube.
+\end{itemize}
+
+O último critério retoma a abordagem \textit{Clean as You Code} descrita na Seção~\ref{sec:cobertura}.
+Com a cobertura do código existente já elevada, exigir 80\% apenas do código novo passa a ser suficiente para que a cobertura geral não volte a cair.

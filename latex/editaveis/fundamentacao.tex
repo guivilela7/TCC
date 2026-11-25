@@ -16,21 +16,23 @@ Como apresentado no Capítulo~1, esse grupo reúne a maior parte dos estabelecim
 
 \subsection{Definição de CSA}
 
-A Comunidade que Sustenta a Agricultura (CSA), do inglês \textit{Community Supported Agriculture}, é um modelo em que consumidores e agricultores
-se organizam em uma comunidade para manter a produção agrícola local, familiar e diversificada~\cite{redecsabrasil}.
+A Comunidade que Sustenta a Agricultura (CSA) é um modelo em que consumidores e agricultores
+se organizam em uma comunidade para manter a produção agrícola local, familiar e diversificada.
 Em vez de comprar cada alimento, os consumidores apoiam de forma contínua a produção como um todo e recebem, em troca, os alimentos colhidos.
-A Rede CSA Brasil resume essa mudança como a passagem da cultura do preço para a cultura do apreço:
+Essa mudança é resumida como a passagem da cultura do preço para a cultura do apreço,
 não se paga por cada produto, mas pela possibilidade de o alimento existir~\cite{redecsabrasil}.
-No Brasil, a Rede CSA Brasil iniciou seus trabalhos em 2011, com o objetivo de proteger pequenas propriedades agrícolas
-por meio da formação de CSAs em diferentes localidades~\cite{redecsabrasil}.
+
+No Brasil, o modelo é difundido pela Rede CSA Brasil, que iniciou seus trabalhos em 2011
+com o objetivo de proteger pequenas propriedades agrícolas por meio da formação de CSAs em diferentes localidades~\cite{redecsabrasil}.
 
 \subsection{Modelo de funcionamento}
 
-Na CSA, as necessidades do agricultor são sustentadas por um apoio frequente e ininterrupto dos consumidores,
-o que dá ao agricultor estabilidade para diversificar o cultivo e reduz sua dependência da venda de cada colheita~\cite{redecsabrasil}.
-Em contrapartida, os consumidores aceitam os alimentos da época, de acordo com o que a produção oferece.
+Na CSA, as necessidades do agricultor são sustentadas por um apoio frequente dos consumidores,
+o que dá ao agricultor estabilidade para diversificar o cultivo e reduz sua dependência da venda de cada colheita.
+Em contrapartida, os consumidores aceitam os alimentos da época, de acordo com o que a produção oferece~\cite{redecsabrasil}.
+
 A distribuição é feita sem intermediários: na maior parte das vezes, os próprios agricultores levam os alimentos até pontos de retirada,
-organizados pelos consumidores ligados a cada local~\cite{redecsabrasil}.
+organizados pelos consumidores ligados a cada local.
 Cada CSA atende a um número limitado de pessoas e, ao atingir sua capacidade, incentiva a formação de uma nova CSA.
 A gestão é compartilhada entre agricultores e consumidores, e os recursos permanecem na própria região, fortalecendo a economia local~\cite{redecsabrasil}.
 
@@ -40,15 +42,14 @@ O modelo envolve dois papéis.
 O agricultor é responsável pela produção, em geral sem agrotóxicos e com cuidado ambiental, e recebe uma remuneração estável e justa pelo seu trabalho.
 O coagricultor é o consumidor que se torna corresponsável pela produção:
 ele contribui periodicamente para sustentar o agricultor, recebe parte da colheita e participa da organização dos pontos de retirada e da gestão da comunidade~\cite{redecsabrasil}.
-É para apoiar essa relação, gerenciando agricultores, coagricultores, cestas e entregas, que o AgroMart foi criado~\cite{lucas2021agromart}.
+%É para apoiar essa relação, gerenciando agricultores, coagricultores, cestas e entregas, que o AgroMart foi criado~\cite{lucas2021agromart}.
 
 \section{SQuaRE}
 
 Nascida da junção e revisão de duas normas anteriores, a ISO/IEC 9126, sobre a qualidade do produto de software~\cite{iso9126},
-e a ISO/IEC 14598, sobre a avaliação do produto de software~\cite{iso14598}.
-Ambas que possuíam uma normativa complementar uma a outra, a primeira definia o modelo de qualidade e as medidas e a segunda, o processo de avaliação.
-No entanto, cada uma era mantida e revisada de forma independente, e esses ciclos de vida separados criaram inconsistências entre as duas.
-Com o intuito de resolver esse problema e reunir os dois conjuntos em uma série única foi criada a série ISO/IEC 25000, também denominada SQuaRE.
+e a ISO/IEC 14598, sobre a avaliação do produto de software~\cite{iso14598}, ambas que possuíam uma normativa complementar uma a outra, a primeira definia o modelo de qualidade e as medidas e a segunda, o processo de avaliação.
+No entanto, cada uma era mantida e revisada de forma independente, e esses ciclos de vida separados criaram inconsistências entre as duas,
+com o intuito de resolver esse problema e reunir os dois conjuntos em uma série única foi criada a série ISO/IEC 25000, também denominada SQuaRE.
 
 Essa tem o objetivo de auxiliar aqueles desenvolvendo ou adquirindo sistemas e software, ela fornece termos, definições, modelos de referência e guias gerais para requisitos de qualidade.
 Ela é composta por cinco divisões, sendo essas, gerenciamento, modelos, medidas, requisitos e avaliação de qualidade e uma extra para possíveis extensões.
@@ -172,13 +173,31 @@ que avalia se o comportamento observável está correto, o teste estrutural perm
 As duas técnicas não são excludentes e podem ser empregadas de forma complementar.
 Cabe destacar que a cobertura medida é sempre estrutural, independentemente da técnica usada para projetar os casos: ela registra quais partes do código foram executadas pela suíte de testes, mas não se os resultados verificados estavam corretos.
 
+\subsection{Código legado e testes de caracterização}
+\label{sec:testes-caracterizacao}
+
+Feathers define código legado de forma diferente do uso comum do termo: para o autor, código legado é simplesmente código sem testes~\cite{feathers2004working}.
+Independentemente da idade ou da qualidade aparente do código, a ausência de testes impede verificar se uma alteração preservou o comportamento existente, o que torna qualquer mudança arriscada.
+
+Para colocar esse tipo de código sob teste, o autor propõe os testes de caracterização.
+Eles descrevem o comportamento real de um trecho de código, isto é, o que ele de fato faz, e não o que deveria fazer segundo uma especificação~\cite{feathers2004working}.
+Diferentemente do teste funcional, cujo oráculo é a especificação, o oráculo de um teste de caracterização é o próprio sistema em funcionamento.
+
+Feathers descreve um procedimento simples para escrever esses testes: executar o trecho de código em um ambiente de teste,
+escrever uma asserção que se sabe que vai falhar, usar a falha para descobrir qual é o comportamento real,
+ajustar a asserção para esperar esse comportamento e repetir o processo até cobrir os comportamentos de interesse~\cite{feathers2004working}.
+
+Como registram o comportamento atual, os testes de caracterização também registram eventuais defeitos.
+Quando o comportamento observado diverge do esperado, o autor recomenda tomar o comportamento real como referência, já que é dele que os usuários e as demais partes do sistema dependem.
+Assim, a correção de um defeito deixa de ser uma mudança silenciosa: ela faz um teste falhar e precisa ser assumida de forma consciente~\cite{feathers2004working}.
+
 \subsection{Cobertura de testes}
 \label{sec:cobertura}
 
 Pode-se definir cobertura de teste pelo número de comandos executados pelos testes dividido pelo total de comandos do programa.
 Essa fórmula dá o percentual de comandos testados em um programa, ou seja, é a métrica que ajuda a definir o número de testes que precisam ser escritos para um software~\cite{valente2020engenharia}.
 
-O SonarQube, em contrapartida, decompõe a cobertura em métricas mais específicas antes de chegar a um valor único.
+Ferramentas de análise de qualidade de código, como o SonarQube, utilizado neste trabalho e descrito na Seção~\ref{sec:sonarqube}, decompõem a cobertura em métricas mais específicas antes de chegar a um valor único.
 A cobertura de linha avalia, para cada linha de código, se ela foi executada ao menos uma vez durante a execução dos testes:
 \begin{equation}
 \textit{line\_coverage} = \frac{LC}{EL}
@@ -195,7 +214,7 @@ em que $CT$ e $CF$ representam, respectivamente, o número de condições avalia
 
 Por fim, a métrica de cobertura exibida pelo SonarQube como resultado final combina as duas métricas anteriores, oferecendo uma resposta mais precisa sobre a extensão com que o código-fonte foi exercitado pelos testes:
 \begin{equation}
-coverage = \frac{CT + CF + LC}{2B + EL}
+coverage = \frac{CT + CF + LC}{B + EL}
 \label{eq:coverageSonar}
 \end{equation}
 em que os termos têm o mesmo significado das Equações~\ref{eq:lineCoverage} e~\ref{eq:conditionCoverage}: o numerador soma os resultados de condição e as linhas exercitados pelos testes, e o denominador, todos os resultados de condição e linhas que poderiam ser exercitados~\cite{sonarqube_metricdefs}.
@@ -223,8 +242,8 @@ Dito isso, cobertura de testes não é o mesmo que qualidade de testes, é muito
 Por exemplo, testes que buscam por erros que não acontecem com frequência tem pouco impacto na qualidade do código, mas podem ser utilizados para subir a porcentagem de cobertura do código,
 por isso é preciso criar testes que sejam bem pensados e mais relevantes para a qualidade do código~\cite{fowler2012test}.
 
-O SonarQube adota, por padrão, o portão de qualidade (\textit{quality gate}) denominado \textit{Sonar way}, isto é, o conjunto de condições que o código precisa atender para ser aprovado na análise. Esse portão é recomendado pela própria ferramenta, já vem configurado nela e não pode ser alterado.
-Esse portão de qualidade segue a abordagem \textit{Clean as You Code}, segundo a qual o foco da avaliação de qualidade deve estar no código \textbf{novo} ou modificado, e não na totalidade do código já existente no repositório~\cite{sonarqube_qualitygates}.
+O SonarQube adota, por padrão, o portão de qualidade (\textit{quality gate}) denominado \textit{Sonar way}, isto é, o conjunto de condições que o código precisa atender para ser aprovado na análise. Esse portão é recomendado pela própria ferramenta, já vem configurado nela e não pode ser alterado, visto, contudo, que o usuário pode criar seus próprios portões.
+Esse portão de qualidade segue a abordagem \textit{Clean as You Code}, segundo a qual o foco da avaliação de qualidade deve estar no código \textbf{novo} ou modificado, e não na totalidade do código já existente no repositório.
 Entre suas condições, a mais relevante para este trabalho é a exigência de que a cobertura de testes do código novo seja igual ou superior a 80\%~\cite{sonarqube_qualitygates}.
 
 A documentação oficial justifica essa escolha pela constatação de que concentrar esforço na manutenção de um alto padrão de qualidade sobre código recém-escrito é mais sustentável do que exigir a remediação retroativa de todo o código legado de uma só vez~\cite{sonarqube_qualitygates}.
@@ -240,3 +259,5 @@ A análise estática examina o código-fonte sem executá-lo, em busca de padrõ
 Como esses erros são previsíveis, eles podem ser detectados apenas a partir da estrutura do código~\cite{louridas2006}.
 
 A partir dela, é possível identificar antecipadamente problemas de qualidade, manutenção e confiabilidade.
+No contexto deste trabalho, ela atua como apoio ao diagnóstico da cobertura de testes, fornecendo indicadores que orientam a priorização de melhorias.
+

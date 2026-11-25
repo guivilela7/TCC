@@ -35,10 +35,10 @@ A Figura~\ref{fig:sonar-linha-de-base} mostra o painel do SonarCloud para todo o
 		Linha de base & 1 & 0,6 & 0,1 & 0,5 \\
 		Grupo 1 -- Lógica em JavaScript & 182 & 23,5 & 11,2 & 19,3 \\
 		Grupo 2 -- Componentes & 302 & 41,0 & 27,3 & 36,5 \\
-		Grupo 3 -- Páginas & -- & -- & -- & -- \\
+		Grupo 3 -- Páginas & 463 & 87,4 & 89,6 & 88,0 \\
 		\hline
 	\end{tabular}
-	\fonte{Elaborado pelo autor a partir de dados do SonarCloud. Os valores dos Grupos 1 e 2 referem-se às análises dos \textit{pull requests} que incorporaram os testes. O número de testes é acumulado e foi obtido pelo Jest.}
+	\fonte{Elaborado pelo autor a partir de dados do SonarCloud. Os valores dos Grupos 1, 2 e 3 referem-se às análises dos \textit{pull requests} que incorporaram os testes. O número de testes é acumulado e foi obtido pelo Jest.}
 \end{table}
 
 \subsection{Grupo 1 -- Lógica em JavaScript}
@@ -78,7 +78,16 @@ A cobertura de linhas subiu de 23,5\% para 41,0\%, e a de condições, de 11,2\%
 No relatório local do Jest, todos os componentes testados ficaram acima de 93\% de cobertura de linhas.
 O componente \texttt{HelloWorld.vue} não recebeu testes por não ser utilizado pela aplicação, conforme a Seção~\ref{sec:codigo-nao-utilizado}.
 
-% Inserir aqui a figura do painel do SonarCloud para o pull request do Grupo 2.
+A Figura~\ref{fig:sonar-grupo2} mostra o painel da análise do \textit{pull request} deste ciclo.
+Assim como no Grupo 1, os demais indicadores aparecem zerados porque a análise considera apenas o código alterado pelo \textit{pull request}.
+
+\begin{figure}[htb]
+	\centering
+	\caption{Painel do SonarCloud na análise do \textit{pull request} do Grupo 2}
+	\label{fig:sonar-grupo2}
+	\includegraphics[width=0.85\textwidth]{figuras/sonar_grupo2_pr3.eps}
+	\fonte{SonarCloud, análise do \textit{pull request} \#3 em 02/11/2026.}
+\end{figure}
 
 Diferentemente do ciclo anterior, o total de elementos a cobrir diminuiu: de 2.193 para 1.960 linhas e de 1.130 para 935 condições.
 Como nenhum código da aplicação foi alterado, a diferença vem da forma como o relatório de cobertura do Jest contabiliza os arquivos \texttt{.vue}.
@@ -89,12 +98,136 @@ Em números absolutos, as linhas cobertas passaram de 516 para 803, e as condiç
 Como as páginas ainda não foram carregadas por nenhum teste, é esperado que a contagem delas também mude no próximo ciclo.
 
 \subsection{Grupo 3 -- Páginas}
-% Idem.
 
-\section{Comportamentos inesperados encontrados}
-% Lista curta dos defeitos observados durante a escrita dos testes, sem correção,
-% registrados nos próprios testes. Só incluir se o orientador concordar.
+O terceiro ciclo testou as sete páginas da aplicação: perfil, loja, acesso, pedidos, cestas, página inicial e produtos.
+Foram escritos 161 testes, totalizando 463, e a cobertura do projeto passou de 36,5\% para 88,0\%, superando a meta de 80\% definida na Seção~\ref{sec:meta-cobertura}.
+A cobertura de linhas subiu de 41,0\% para 87,4\%, e a de condições, de 27,3\% para 89,6\%.
+Como as páginas concentravam quase metade do código não coberto na linha de base, este foi o ciclo de maior ganho.
+A Figura~\ref{fig:sonar-grupo3} mostra o painel da análise do \textit{pull request} deste ciclo.
+
+\begin{figure}[htb]
+	\centering
+	\caption{Painel do SonarCloud na análise do \textit{pull request} do Grupo 3}
+	\label{fig:sonar-grupo3}
+	\includegraphics[width=0.85\textwidth]{figuras/sonar_grupo3_pr4.eps}
+	\fonte{SonarCloud, análise do \textit{pull request} \#4 em 10/11/2026.}
+\end{figure}
+
+Como previsto no ciclo anterior, o total de elementos a cobrir voltou a diminuir quando as páginas passaram a ser carregadas pelos testes:
+de 1.960 para 1.788 linhas e de 935 para 777 condições.
+Em números absolutos, as linhas cobertas passaram de 803 para 1.562, e as condições cobertas, de 255 para 696.
+
+As 226 linhas e 81 condições que permanecem sem cobertura concentram-se principalmente no código não utilizado pela aplicação (Seção~\ref{sec:codigo-nao-utilizado}), em especial no arquivo \texttt{utils/performance.js}.
+O restante corresponde a trechos pontuais das páginas, como tratamentos de erro que o comportamento atual da aplicação não permite alcançar.
+
+\section{Comportamentos registrados pelos testes de caracterização}
+\label{sec:comportamentos}
+
+Os 32 testes de caracterização descritos na Seção~\ref{sec:uso-caracterizacao} registram comportamentos que divergem do esperado para a aplicação.
+A Tabela~\ref{tab:caracterizacao} os agrupa em três categorias.
+
+\begin{table}[htb]
+	\centering
+	\footnotesize
+	\caption{Comportamentos registrados pelos testes de caracterização}
+	\label{tab:caracterizacao}
+	\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}c>{\raggedright\arraybackslash}p{9cm}}
+		\hline
+		\textbf{Categoria} & \textbf{Testes} & \textbf{Exemplos} \\
+		\hline
+		Defeitos & 13 & A página de cestas não exibe as cestas com os dados devolvidos pela API; um token rejeitado pelo servidor não encerra a sessão; cestas e produtos esgotados abrem com a quantidade vazia na edição; a atualização de dados informa sucesso mesmo quando as requisições falham \\
+		Funcionalidades simuladas ou incompletas & 16 & Salvar o perfil, alterar a senha e salvar a loja informam sucesso sem enviar os dados à API; o perfil e os pedidos usam dados de exemplo fixos; concluir a escolha de entrega não cria o pedido; alguns botões apenas registram a ação no console \\
+		Comportamentos a confirmar & 3 & Rotas inexistentes levam ao login, sem uma página de erro; pedidos feitos no dia de entrega têm previsão para o mesmo dia \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor.}
+\end{table}
+
+O achado mais grave é o da página de cestas.
+A API do AgroMart entrega os dados com os atributos achatados por um tratamento aplicado às respostas, mas a ordenação da página ainda lê o formato anterior, em que os dados ficam dentro de \texttt{attributes}.
+Com dados reais, a renderização da lista falha, e o usuário não vê nem as cestas cadastradas, nem o aviso de lista vazia.
+A página de produtos, que passou pela mesma adaptação de formato, já funciona com os dados atuais.
+
+As funcionalidades simuladas ou incompletas indicam partes da aplicação que parecem completas para o usuário, mas não persistem os dados, como as alterações de perfil, de senha e da loja,
+ou que usam dados de exemplo fixos, como a lista de pedidos.
+Já os comportamentos a confirmar podem ser decisões de projeto, e não defeitos, e dependem de uma definição de quem mantém a aplicação.
+
+Nenhum desses comportamentos é corrigido neste trabalho.
+Eles ficam documentados nos próprios testes, de modo que sua correção futura torne a mudança de comportamento explícita.
 
 \section{Discussão}
-% O que os números significam: o que passou a ser coberto, o que continua sem cobertura
-% (páginas, código não utilizado) e por quê; limites da métrica (cobertura não é qualidade de testes).
+\label{sec:discussao}
+
+Os resultados mostram que o objetivo geral do trabalho foi alcançado: em três ciclos, a cobertura de testes do \textit{interface-web} passou de 0,5\% para 88,0\%,
+superando a meta de 80\% definida na Seção~\ref{sec:meta-cobertura}.
+Os objetivos específicos também foram atendidos.
+A análise inicial identificou a baixa cobertura como o principal problema de manutenibilidade do projeto (Seção~\ref{sec:analise-inicial}),
+as unidades de código foram mapeadas e priorizadas (Seção~\ref{sec:criterios-priorizacao}), a cobertura foi ampliada por meio de 462 novos testes automatizados
+e o efeito sobre a manutenibilidade foi acompanhado ao longo dos ciclos, como discutido a seguir.
+As orientações para contribuições futuras são apresentadas na Seção~\ref{sec:documentacao}.
+
+A evolução por ciclo não foi uniforme.
+Os Grupos 1 e 2 acrescentaram 18,8 e 17,2 pontos percentuais à cobertura, respectivamente, enquanto o Grupo 3 acrescentou 51,5,
+já que as páginas concentravam quase metade do código não coberto.
+Esse resultado poderia sugerir que começar pelas páginas traria um ganho mais rápido.
+A ordem adotada, no entanto, mostrou-se necessária: as simulações da API, a montagem dos componentes com a biblioteca de interface
+e as funções auxiliares de teste construídas nos dois primeiros ciclos foram reaproveitadas no terceiro.
+Testar as páginas primeiro exigiria construir toda essa base de uma só vez, sem testes nas camadas que as próprias páginas utilizam.
+
+A comparação entre os ciclos exige uma ressalva.
+Embora o código da aplicação não tenha sido alterado, o total de elementos a cobrir diminuiu ao longo dos ciclos, de 3.302 na linha de base para 2.565 no último ciclo.
+A redução ocorreu apenas nos arquivos \texttt{.vue}: os arquivos JavaScript mantiveram a mesma contagem em todos os ciclos,
+enquanto cada componente passou a ser contabilizado com menos linhas e condições a partir do momento em que um teste o carregou.
+Como os elementos cobertos só existem em arquivos carregados pelos testes, eles são sempre contados da mesma forma,
+o que permite recalcular a cobertura de cada ciclo sobre o total de elementos do último ciclo, como mostra a Tabela~\ref{tab:cobertura-normalizada}.
+
+\begin{table}[htb]
+	\centering
+	\footnotesize
+	\caption{Cobertura por ciclo calculada sobre o total de elementos do último ciclo}
+	\label{tab:cobertura-normalizada}
+	\begin{tabular}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedleft\arraybackslash}p{2.4cm}>{\raggedleft\arraybackslash}p{3cm}>{\raggedleft\arraybackslash}p{3cm}}
+		\hline
+		\textbf{Etapa} & \textbf{Elementos cobertos} & \textbf{Cobertura no SonarQube (\%)} & \textbf{Cobertura sobre o total final (\%)} \\
+		\hline
+		Linha de base & 15 & 0,5 & 0,6 \\
+		Grupo 1 -- Lógica em JavaScript & 642 & 19,3 & 25,0 \\
+		Grupo 2 -- Componentes & 1.058 & 36,5 & 41,2 \\
+		Grupo 3 -- Páginas & 2.258 & 88,0 & 88,0 \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor a partir de dados do SonarCloud. Elementos são a soma de linhas e condições; o total final é de 2.565 elementos.}
+\end{table}
+
+Os valores recalculados indicam que as coberturas dos ciclos intermediários estavam subestimadas, em até cerca de 6 pontos percentuais no Grupo 1,
+e que parte do ganho atribuído ao último ciclo decorre da redução do total de elementos.
+O valor final, porém, não é afetado, pois no último ciclo todos os arquivos testados já são contabilizados da mesma forma,
+e a conclusão de que a cobertura passou de praticamente zero para mais de 80\% se mantém.
+
+As 226 linhas e 81 condições que permanecem sem cobertura estão concentradas no código não utilizado pela aplicação (Seção~\ref{sec:codigo-nao-utilizado})
+e em tratamentos de erro que o comportamento atual não permite alcançar.
+Escrever testes para esses trechos aumentaria o percentual sem melhorar a confiança na aplicação,
+o que vai ao encontro da observação de que cobertura de testes não é sinônimo de qualidade dos testes~\cite{fowler2012test}.
+
+Os testes também produziram resultados que o percentual de cobertura não captura.
+Os 32 testes de caracterização registraram 13 defeitos e 16 funcionalidades simuladas ou incompletas (Seção~\ref{sec:comportamentos}),
+entre eles a falha da página de cestas, que impede a exibição das cestas cadastradas.
+Esses achados indicam que os casos de teste foram derivados do comportamento esperado das unidades, e não apenas escritos para exercitar linhas de código.
+Há, porém, um limite: todos os testes são de unidade ou de componente, com a comunicação com a API simulada,
+e testes de integração com a API real e testes de ponta a ponta não fazem parte do trabalho.
+O próprio defeito da página de cestas só foi identificado porque os testes usaram o formato real dos dados devolvidos pela API,
+o que mostra o risco de testes baseados apenas em dados simulados.
+
+Em relação à manutenibilidade, as demais métricas do SonarQube não se alteraram: o projeto mantém as 30 más práticas de código e a razão de dívida técnica de 0,2\%,
+já que o código da aplicação não foi modificado.
+O efeito do trabalho está na testabilidade, subcaracterística da ISO/IEC 25010 adotada como foco:
+o código passa a contar com uma suíte de testes que permite alterá-lo com segurança, incluindo a futura correção dos defeitos registrados~\cite{iso25010}.
+Esse ganho, no entanto, só se mantém se as próximas contribuições também incluírem testes.
+Com a cobertura já elevada, o portão de qualidade padrão do SonarQube, que exige 80\% de cobertura no código novo,
+passa a ser adequado ao projeto e pode ser adotado como critério obrigatório para aceitar novos \textit{pull requests}.
+
+Por fim, alguns fatores limitam a validade dos resultados.
+O estudo considera um único repositório, e os testes foram escritos pelo próprio autor,
+que também definiu o comportamento esperado de cada unidade na ausência de uma especificação formal.
+Os valores de cobertura correspondem às análises dos \textit{pull requests}, ainda não integrados à \textit{branch} principal do repositório.
+Além disso, o Jest e o SonarQube contabilizam as linhas de forma diferente, o que explica pequenas divergências entre os valores locais e os da ferramenta.
