@@ -128,6 +128,7 @@ Sua existência reforça o caráter modular e extensível da série SQuaRE~\cite
 % objetiva.
 
 \section{Testes de software}
+\label{sec:testes}
 
 \citeonline{delamaro2007} descrevem o teste de software como uma atividade dinâmica: o programa é executado com certas entradas escolhidas e o comportamento resultante é comparado ao que se esperava dele.
 Quando há divergência entre o esperado e o resultado, tem-se a evidência de um defeito, e as informações registradas durante a execução passam a ajudar na busca por sua origem e sua correção.
@@ -214,11 +215,13 @@ em que $CT$ e $CF$ representam, respectivamente, o número de condições avalia
 
 Por fim, a métrica de cobertura exibida pelo SonarQube como resultado final combina as duas métricas anteriores, oferecendo uma resposta mais precisa sobre a extensão com que o código-fonte foi exercitado pelos testes:
 \begin{equation}
-coverage = \frac{CT + CF + LC}{B + EL}
+coverage = \frac{CT + LC}{B + EL}
 \label{eq:coverageSonar}
 \end{equation}
-em que os termos têm o mesmo significado das Equações~\ref{eq:lineCoverage} e~\ref{eq:conditionCoverage}: o numerador soma os resultados de condição e as linhas exercitados pelos testes, e o denominador, todos os resultados de condição e linhas que poderiam ser exercitados~\cite{sonarqube_metricdefs}.
-Nos relatórios do SonarQube, o valor apresentado como condições a cobrir já corresponde a $2B$, ou seja, aos dois resultados possíveis de cada condição.
+em que $LC$ e $EL$ têm o mesmo significado da Equação~\ref{eq:lineCoverage}~\cite{sonarqube_metricdefs}.
+Nessa equação, $B$ corresponde às condições a cobrir exibidas nos relatórios da ferramenta, que já contam separadamente os resultados verdadeiro e falso de cada condição,
+e $CT$, às condições cobertas pelos testes.
+Na prática, portanto, a cobertura é a razão entre a soma de linhas e condições cobertas e a soma de linhas e condições a cobrir.
 
 %Cobertura de testes é uma métrica que ajuda a definir o número de testes que precisamos escrever para um programa.
 %Ela mede o percentual de comandos de um programa que são cobertos por testes, isto é:
@@ -254,10 +257,76 @@ Nesse sentido, a própria ferramenta recomenda cautela ao aplicar o mesmo limiar
 % partes pouco verificadas e a orientar a ampliação da suíte de testes.
 
 \section{Análise estática}
+\label{sec:analise-estatica}
 
 A análise estática examina o código-fonte sem executá-lo, em busca de padrões de erro já conhecidos e recorrentes.
 Como esses erros são previsíveis, eles podem ser detectados apenas a partir da estrutura do código~\cite{louridas2006}.
+Ela se diferencia do teste de software, descrito na Seção~\ref{sec:testes} como uma atividade dinâmica, que observa o programa em execução:
+enquanto os testes verificam o comportamento do programa para as entradas escolhidas, a análise estática considera todo o código, inclusive os trechos que nenhum teste executa.
 
-A partir dela, é possível identificar antecipadamente problemas de qualidade, manutenção e confiabilidade.
-No contexto deste trabalho, ela atua como apoio ao diagnóstico da cobertura de testes, fornecendo indicadores que orientam a priorização de melhorias.
+As ferramentas de análise estática variam em sofisticação,
+as mais simples procuram padrões textuais ou sintáticos, como chamadas a funções reconhecidamente inseguras ou desvios das convenções de estilo do projeto e
+as mais elaboradas constroem representações internas do programa, como a árvore sintática e o grafo de fluxo de controle,
+e acompanham como os valores circulam entre as instruções, o que permite identificar, por exemplo, o uso de uma variável que pode não ter sido inicializada~\cite{louridas2006,chess2004static}.
 
+Com esses recursos, a análise estática identifica antecipadamente problemas de diferentes naturezas: defeitos prováveis, vulnerabilidades de segurança,
+más práticas de código e trechos duplicados.
+Ela também permite calcular métricas sobre a estrutura do código, entre as quais se destacam as de complexidade, apresentadas a seguir.
+
+\subsection{Complexidade ciclomática}
+
+A complexidade ciclomática, proposta por McCabe, mede a quantidade de caminhos independentes que podem ser percorridos em uma unidade de código~\cite{mccabe1976complexity}.
+Ela é calculada a partir do grafo de fluxo de controle da unidade:
+\begin{equation}
+v(G) = E - N + 2P
+\label{eq:ciclomatica}
+\end{equation}
+em que $E$ é o número de arestas, $N$ o número de nós e $P$ o número de componentes conexos do grafo.
+Para uma única função, com uma entrada e uma saída, o valor corresponde ao número de pontos de decisão, como condicionais, laços e operadores lógicos, mais um~\cite{mccabe1976complexity}.
+
+Como cada caminho independente precisa de ao menos um caso de teste para ser exercitado, a complexidade ciclomática indica um número mínimo de testes para percorrer os caminhos de uma unidade.
+Por isso, ela se relaciona diretamente com a testabilidade e com a cobertura de testes: quanto maior a complexidade, mais casos de teste são necessários para exercitar todas as condições~\cite{mccabe1976complexity}.
+
+\subsection{Complexidade cognitiva}
+
+A complexidade ciclomática, no entanto, trata da mesma forma estruturas que um leitor compreende com facilidades diferentes.
+Uma sequência de condições no mesmo nível e o mesmo número de condições aninhadas umas dentro das outras resultam no mesmo valor, embora a segunda seja bem mais difícil de entender.
+Para medir essa dificuldade, a SonarSource propôs a complexidade cognitiva, que avalia o quanto um trecho de código é difícil de compreender~\cite{campbell2023cognitive}.
+
+A métrica soma um ponto a cada estrutura que interrompe o fluxo linear de leitura, como condicionais, laços, tratamento de exceções e sequências de operadores lógicos,
+e acrescenta um ponto extra para cada nível de aninhamento em que essa estrutura se encontra.
+Ao contrário da complexidade ciclomática, ela não pontua a própria função e conta uma estrutura de seleção com vários casos uma única vez, por ser de leitura simples~\cite{campbell2023cognitive}.
+
+Assim, enquanto a complexidade ciclomática se relaciona com a quantidade de testes necessários, a complexidade cognitiva se relaciona com o esforço para ler e modificar o código.
+Embora tenha sido proposta pelo próprio fabricante da ferramenta, a métrica foi avaliada de forma independente:
+um estudo empírico encontrou relação entre a complexidade cognitiva e medidas de compreensibilidade do código,
+indicando que ela reflete ao menos parte dos aspectos que tornam um código fácil ou difícil de entender~\cite{munozbaron2020cognitive}.
+
+\subsection{Limitações da análise estática}
+\label{sec:limitacoes-estatica}
+
+A análise estática também tem limitações.
+Como não executa o programa, ela trabalha com aproximações e pode apontar problemas que não existem, os falsos positivos,
+ou deixar de apontar problemas reais, os falsos negativos~\cite{louridas2006,chess2004static}.
+Por isso, seus resultados precisam ser interpretados por quem conhece o código, e parte das ferramentas classifica alguns achados como pontos que exigem revisão manual, e não como defeitos confirmados.
+
+Além disso, como não executa o programa, a análise estática não verifica se ele se comporta como esperado: essa verificação cabe aos testes, apresentados na Seção~\ref{sec:testes}.
+Mesmo a cobertura de testes, exibida pelas ferramentas de análise, não é calculada por elas: a ferramenta importa o relatório gerado por uma ferramenta de testes externa e o combina com as demais métricas~\cite{sonarqube_coverage}.
+Dessa forma, análise estática e testes são complementares: a primeira avalia a estrutura de todo o código, e os segundos verificam o comportamento das partes que exercitam.
+
+\section{Considerações sobre o capítulo}
+\label{sec:consideracoes-fundamentacao}
+
+Os conceitos apresentados neste capítulo servem de base para a proposta descrita no Capítulo~\ref{cap:solucao}.
+A Comunidade que Sustenta a Agricultura situa o domínio do AgroMart e mostra por que é importante que o sistema continue confiável e fácil de evoluir.
+A SQuaRE, por meio da ISO/IEC 25010, fornece o modelo de qualidade que orienta o trabalho,
+entre as características de qualidade de produto, o foco está na manutenibilidade e, dentro dela, na testabilidade, cuja medida acompanhada é a cobertura de testes.
+
+Os testes de software são o meio de intervenção.
+A cobertura, indica quais linhas e condições ainda não foram exercitadas e orienta tanto a priorização das unidades a testar quanto a meta de 80\% adotada a partir do \textit{Sonar way}.
+Como o AgroMart \textit{Web} não tinha testes, ele se enquadra na definição de código legado de Feathers, por isso, os testes de caracterização (Seção~\ref{sec:testes-caracterizacao}) permitem registrar o comportamento atual sem alterar o código e mantêm a ampliação da cobertura separada da correção de defeitos.
+
+Por fim, a análise estática define o instrumento de medição e seus limites.
+A ferramenta utilizada reúne métricas estruturais, como as complexidades ciclomática e cognitiva, que descrevem o estado do projeto na linha de base
+e o relatório de cobertura gerado pela suíte de testes, que é acompanhado ao longo dos ciclos.
+Como discutido na Seção~\ref{sec:limitacoes-estatica}, a ferramenta avalia a estrutura do código, mas não verifica o comportamento dele, por isso, os resultados do trabalho combinam as duas perspectivas, a estática e a dos testes.

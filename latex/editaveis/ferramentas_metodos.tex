@@ -45,6 +45,85 @@ Do ponto de vista da SQuaRE, ela atua como ferramenta de apoio à avaliação (d
 mas cabe ao desenvolvedor interpretar os resultados gerados~\cite{iso25000guide}.
 Com eles, é possível explorar as métricas do repositório de forma visual e quantitativa, entender onde se encontram os problemas do projeto e definir em quais focar.
 
+\subsection{Ferramentas e a arquitetura do AgroMart \textit{Web}}
+\label{sec:ferramentas-arquitetura}
+
+O AgroMart \textit{Web} é uma aplicação de página única desenvolvida em Vue 3, cujo código-fonte, na pasta \texttt{src/}, se organiza em três camadas (Figura~\ref{fig:arquitetura}).
+As páginas são as telas completas da aplicação, os componentes e \textit{layouts} são partes reutilizáveis da interface, construídas com o Vuetify
+e a lógica em JavaScript reúne a configuração das rotas (Vue Router), o gerenciamento de estado (Pinia), os serviços de comunicação com a API (Axios) e funções utilitárias.
+Os dados exibidos vêm da API do AgroMart, desenvolvida em Strapi em um repositório separado, que está fora do escopo deste trabalho.
+
+\begin{figure}[htb]
+	\centering
+	\begin{tikzpicture}[
+		font=\footnotesize,
+		camada/.style={draw, rounded corners=2pt, text width=5.6cm, minimum height=1.25cm, align=center, fill=white},
+		teste/.style={draw, rounded corners=2pt, text width=4.4cm, minimum height=1.25cm, align=center, fill=black!12},
+		etapa/.style={draw, rounded corners=2pt, text width=2.25cm, minimum height=1.25cm, align=center, fill=white, inner sep=3pt},
+		novo/.style={fill=black!12},
+		seta/.style={-{Stealth[length=2mm]}, thick},
+		grupo/.style={draw, dashed, rounded corners=4pt, inner sep=7pt},
+		rotulo/.style={font=\footnotesize\bfseries, anchor=south west, inner sep=2pt}
+	]
+		% Camadas da aplicação
+		\node[camada] (pag)  at (0,0)    {\textbf{Páginas} (\texttt{pages/})\\Vue 3 + Vuetify};
+		\node[camada] (comp) at (0,-1.8) {\textbf{Componentes e \textit{layouts}}\\(\texttt{components/}, \texttt{layouts/})\\Vue 3 + Vuetify};
+		\node[camada] (log)  at (0,-3.6) {\textbf{Lógica em JavaScript}\\rotas (Vue Router), estado (Pinia),\\serviços (Axios) e utilitários};
+		\draw[seta] (pag) -- node[right] {usa} (comp);
+		\draw[seta] (comp) -- node[right] {usa} (log);
+		\node[grupo, fit=(pag)(comp)(log)] (app) {};
+		\node[rotulo] at (app.north west) {AgroMart \textit{Web} (\texttt{src/})};
+
+		% API externa
+		\node[camada, dashed, text width=2.8cm] (api) at (0,-5.9) {API Strapi\\(fora do escopo)};
+		\draw[seta] (log) -- node[right, pos=0.6] {HTTP} (api);
+
+		% Suíte de testes
+		\node[teste] (g3) at (7.6,0)    {\textbf{Grupo 3}\\testes das páginas};
+		\node[teste] (g2) at (7.6,-1.8) {\textbf{Grupo 2}\\testes dos componentes};
+		\node[teste] (g1) at (7.6,-3.6) {\textbf{Grupo 1}\\testes da lógica};
+		\node[teste] (sim) at (7.6,-5.9) {Simulações da API\\e funções auxiliares};
+		\node[grupo, fit=(g3)(g1)(sim)] (testes) {};
+		\node[rotulo] at (testes.north west) {Suíte de testes (\texttt{tests/unit/})};
+		\node[font=\scriptsize, anchor=north] at (testes.south) {Jest + Vue Test Utils (\textit{jsdom})};
+		\draw[seta] (g3) -- node[above] {testa} (pag);
+		\draw[seta] (g2) -- node[above] {testa} (comp);
+		\draw[seta] (g1) -- node[above] {testa} (log);
+		\draw[seta, dashed] (sim) -- node[above] {substitui} (api);
+
+		% Integração contínua
+		\node[etapa]       (s1) at (-2.6,-8.9) {Instalação\\(\texttt{npm install})};
+		\node[etapa, novo] (s2) at (0.15,-8.9) {Verificação\\de estilo (\textit{lint})};
+		\node[etapa, novo] (s3) at (2.9,-8.9)  {Testes (Jest)\\com cobertura};
+		\node[etapa]       (s4) at (5.65,-8.9) {Geração da\\versão (\textit{build})};
+		\node[etapa, novo] (s5) at (8.4,-8.9)  {Análise no\\SonarCloud};
+		\draw[seta] (s1) -- (s2);
+		\draw[seta] (s2) -- (s3);
+		\draw[seta] (s3) -- (s4);
+		\draw[seta] (s4) -- (s5);
+		\node[grupo, fit=(s1)(s5)] (ci) {};
+		\node[rotulo] at (ci.north west) {GitHub Actions (\texttt{ci.yml}), a cada \textit{push} ou \textit{pull request}};
+		\draw[seta] (s3.south) -- (2.9,-10.5) -- node[below] {relatório \texttt{lcov.info}} (7.9,-10.5) -- (7.9,-9.53);
+
+		% Resultado
+		\node[teste, text width=6cm] (sonar) at (6.1,-12) {\textbf{SonarCloud}: métricas, cobertura\\e portão de qualidade,\\exibidos no \textit{pull request}};
+		\draw[seta] (8.9,-9.53) -- (8.9,-11.37);
+	\end{tikzpicture}
+	\caption[Arquitetura do AgroMart \textit{Web} e ferramentas deste trabalho]{Arquitetura do AgroMart \textit{Web} e relação com as ferramentas deste trabalho. Os elementos em cinza foram introduzidos neste trabalho}
+	\label{fig:arquitetura}
+\end{figure}
+
+A contribuição deste trabalho se encaixa nessa arquitetura em dois pontos.
+O primeiro é a suíte de testes, na pasta \texttt{tests/unit/}, cuja organização espelha as camadas da aplicação:
+cada camada tem seus próprios testes, escritos com Jest e Vue Test Utils e executados em um navegador simulado (\textit{jsdom}).
+Como os testes não dependem da API real, as chamadas a ela são substituídas por simulações, que, junto com funções auxiliares para montar componentes e páginas, são compartilhadas entre os grupos.
+A ordem dos grupos, da lógica para as páginas, é justificada na Seção~\ref{sec:criterios-priorizacao}.
+
+O segundo ponto é a integração contínua, o repositório já contava com um fluxo do GitHub Actions que instalava as dependências e gerava a versão de produção da aplicação a cada \textit{push} ou \textit{pull request}.
+Foram acrescentadas nesse fluxo a verificação de estilo, a execução dos testes com coleta de cobertura e a análise no SonarCloud.
+O Jest gera o relatório de cobertura (\texttt{lcov.info}), que o SonarCloud importa e combina com a análise estática do código, como descrito na Seção~\ref{sec:limitacoes-estatica} e
+o resultado, incluindo a avaliação do portão de qualidade, é exibido no próprio \textit{pull request}.
+
 \section{Cronograma}
 
 A Tabela a seguir apresenta o cronograma planejado para o TCC 2, considerando o período letivo de 10/08 a 14/12/2026.

@@ -159,22 +159,18 @@ Eles ficam documentados nos próprios testes, de modo que sua correção futura 
 \label{sec:discussao}
 
 Os resultados mostram que o objetivo geral do trabalho foi alcançado: em três ciclos, a cobertura de testes do \textit{interface-web} passou de 0,5\% para 88,0\%,
-superando a meta de 80\% definida na Seção~\ref{sec:meta-cobertura}.
-Os objetivos específicos também foram atendidos.
+superando a meta de 80\% definida na Seção~\ref{sec:meta-cobertura} e os objetivos específicos também foram atendidos.
 A análise inicial identificou a baixa cobertura como o principal problema de manutenibilidade do projeto (Seção~\ref{sec:analise-inicial}),
 as unidades de código foram mapeadas e priorizadas (Seção~\ref{sec:criterios-priorizacao}), a cobertura foi ampliada por meio de 462 novos testes automatizados
 e o efeito sobre a manutenibilidade foi acompanhado ao longo dos ciclos, como discutido a seguir.
 As orientações para contribuições futuras são apresentadas na Seção~\ref{sec:documentacao}.
 
-A evolução por ciclo não foi uniforme.
-Os Grupos 1 e 2 acrescentaram 18,8 e 17,2 pontos percentuais à cobertura, respectivamente, enquanto o Grupo 3 acrescentou 51,5,
+A evolução por ciclo não foi uniforme, os Grupos 1 e 2 acrescentaram 18,8 e 17,2 pontos percentuais à cobertura, respectivamente, enquanto o Grupo 3 acrescentou 51,5,
 já que as páginas concentravam quase metade do código não coberto.
-Esse resultado poderia sugerir que começar pelas páginas traria um ganho mais rápido.
-A ordem adotada, no entanto, mostrou-se necessária: as simulações da API, a montagem dos componentes com a biblioteca de interface
+Esse resultado poderia sugerir que começar pelas páginas traria um ganho mais rápido, porém, a ordem adotada mostrou-se necessária: as simulações da API, a montagem dos componentes com a biblioteca de interface
 e as funções auxiliares de teste construídas nos dois primeiros ciclos foram reaproveitadas no terceiro.
 Testar as páginas primeiro exigiria construir toda essa base de uma só vez, sem testes nas camadas que as próprias páginas utilizam.
 
-A comparação entre os ciclos exige uma ressalva.
 Embora o código da aplicação não tenha sido alterado, o total de elementos a cobrir diminuiu ao longo dos ciclos, de 3.302 na linha de base para 2.565 no último ciclo.
 A redução ocorreu apenas nos arquivos \texttt{.vue}: os arquivos JavaScript mantiveram a mesma contagem em todos os ciclos,
 enquanto cada componente passou a ser contabilizado com menos linhas e condições a partir do momento em que um teste o carregou.
@@ -199,7 +195,7 @@ o que permite recalcular a cobertura de cada ciclo sobre o total de elementos do
 	\fonte{Elaborado pelo autor a partir de dados do SonarCloud. Elementos são a soma de linhas e condições; o total final é de 2.565 elementos.}
 \end{table}
 
-Os valores recalculados indicam que as coberturas dos ciclos intermediários estavam subestimadas, em até cerca de 6 pontos percentuais no Grupo 1,
+Os valores recalculados indicam que as coberturas dos ciclos intermediários estavam subestimadas, em até cerca de 6 pontos percentuais no Grupo 1
 e que parte do ganho atribuído ao último ciclo decorre da redução do total de elementos.
 O valor final, porém, não é afetado, pois no último ciclo todos os arquivos testados já são contabilizados da mesma forma,
 e a conclusão de que a cobertura passou de praticamente zero para mais de 80\% se mantém.
@@ -212,8 +208,8 @@ o que vai ao encontro da observação de que cobertura de testes não é sinôni
 Os testes também produziram resultados que o percentual de cobertura não captura.
 Os 32 testes de caracterização registraram 13 defeitos e 16 funcionalidades simuladas ou incompletas (Seção~\ref{sec:comportamentos}),
 entre eles a falha da página de cestas, que impede a exibição das cestas cadastradas.
-Esses achados indicam que os casos de teste foram derivados do comportamento esperado das unidades, e não apenas escritos para exercitar linhas de código.
-Há, porém, um limite: todos os testes são de unidade ou de componente, com a comunicação com a API simulada,
+Esses achados indicam que os casos de teste foram derivados do comportamento esperado das unidades e não apenas escritos para exercitar linhas de código.
+Há, porém, um limite: todos os testes são de unidade ou de componente, com a comunicação com a API simulada
 e testes de integração com a API real e testes de ponta a ponta não fazem parte do trabalho.
 O próprio defeito da página de cestas só foi identificado porque os testes usaram o formato real dos dados devolvidos pela API,
 o que mostra o risco de testes baseados apenas em dados simulados.
@@ -226,8 +222,7 @@ Esse ganho, no entanto, só se mantém se as próximas contribuições também i
 Com a cobertura já elevada, o portão de qualidade padrão do SonarQube, que exige 80\% de cobertura no código novo,
 passa a ser adequado ao projeto e pode ser adotado como critério obrigatório para aceitar novos \textit{pull requests}.
 
-Por fim, alguns fatores limitam a validade dos resultados.
-O estudo considera um único repositório, e os testes foram escritos pelo próprio autor,
+Por fim, alguns fatores limitam a validade dos resultados, o estudo considera um único repositório e os testes foram escritos pelo próprio autor,
 que também definiu o comportamento esperado de cada unidade na ausência de uma especificação formal.
 Os valores de cobertura correspondem às análises dos \textit{pull requests}, ainda não integrados à \textit{branch} principal do repositório.
 Além disso, o Jest e o SonarQube contabilizam as linhas de forma diferente, o que explica pequenas divergências entre os valores locais e os da ferramenta.
