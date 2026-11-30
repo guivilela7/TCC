@@ -1,13 +1,232 @@
-%\begin{apendicesenv}
-%
-%\partapendices
-%
-%\chapter{Primeiro Apêndice}
-%
-%Texto do primeiro apêndice.
-%
-%\chapter{Segundo Apêndice}
-%
-%Texto do segundo apêndice.
-%
-%\end{apendicesenv}
+\begin{apendicesenv}
+
+\partapendices
+
+\chapter{Guia de testes do \textit{interface-web}}
+\label{ap:guia-testes}
+
+Este apêndice reproduz o guia de testes elaborado na última ação da solução (Seção~\ref{sec:documentacao}),
+disponível no repositório \textit{interface-web} no arquivo \texttt{docs/TESTES.md}.
+
+Este guia descreve como os testes do \textit{interface-web} estão organizados, como executá-los e quais critérios uma contribuição precisa atender.
+A suíte usa \textbf{Jest 29}, \textbf{Vue Test Utils 2} e \textbf{jsdom}, e a cobertura é acompanhada no \textbf{SonarCloud} a cada \textit{pull request}.
+
+\section*{Como executar}
+
+{\footnotesize
+\begin{verbatim}
+npm test                 # executa toda a suíte
+npm run test:coverage    # executa a suíte e gera o relatório de cobertura em coverage/
+npx jest tests/unit/store/auth.spec.js   # executa um único arquivo
+\end{verbatim}
+}
+
+O GitHub Actions executa, a cada \textit{push} e \textit{pull request} para \texttt{main} ou \texttt{devel}, nesta ordem:
+\texttt{npm run lint}, \texttt{npm run test:coverage}, \texttt{npm run build} e a análise do SonarCloud, que lê o arquivo \texttt{coverage/lcov.info}.
+
+Se os testes de páginas falharem localmente apenas com \texttt{-{}-coverage}, limpe o cache do Jest com \texttt{npx jest -{}-clearCache}.
+No CI isso não acontece, porque cada execução começa sem cache.
+
+\section*{Onde ficam os testes}
+
+Os testes ficam em \texttt{tests/unit/}, espelhando a estrutura de \texttt{src/}. Todo arquivo de teste termina em \texttt{.spec.js}.
+A Tabela~\ref{tab:guia-pastas} apresenta a organização das pastas.
+
+\begin{table}[htb]
+	\centering
+	\footnotesize
+	\caption{Organização da pasta de testes}
+	\label{tab:guia-pastas}
+	\begin{tabular}{lll}
+		\hline
+		\textbf{Pasta} & \textbf{O que testa} & \textbf{Exemplo} \\
+		\hline
+		\texttt{store/} & \textit{stores} do Pinia & \texttt{store/auth.spec.js} \\
+		\texttt{services/} & comunicação com a API & \texttt{services/api.spec.js} \\
+		\texttt{utils/} & utilitários & \texttt{utils/offline.spec.js} \\
+		\texttt{router/} & rotas e guarda de autenticação & \texttt{router/index.spec.js} \\
+		\texttt{components/} & componentes reutilizáveis & \texttt{components/BasketForm.spec.js} \\
+		\texttt{layouts/} & \textit{layout} padrão & \texttt{layouts/DefaultLayout.spec.js} \\
+		\texttt{pages/} & páginas completas & \texttt{pages/LoginPage.spec.js} \\
+		\texttt{helpers/} & funções auxiliares compartilhadas & \texttt{helpers/mountPage.js} \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor.}
+\end{table}
+
+\section*{Funções auxiliares}
+
+A Tabela~\ref{tab:guia-auxiliares} apresenta as funções auxiliares disponíveis para os testes.
+
+\begin{table}[htb]
+	\centering
+	\footnotesize
+	\caption{Funções auxiliares de teste}
+	\label{tab:guia-auxiliares}
+	\begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{6.4cm}}
+		\hline
+		\textbf{Função} & \textbf{Arquivo} & \textbf{Para que serve} \\
+		\hline
+		\texttt{mountWithVuetify\allowbreak(componente, opções)} & \texttt{helpers/\allowbreak mountWithVuetify.js} & Monta um componente com o Vuetify real, para que formulários, validações e eventos funcionem como na aplicação. \\
+		\texttt{flushPromises()} & \texttt{helpers/\allowbreak mountWithVuetify.js} & Aguarda as promessas e atualizações pendentes. \\
+		\texttt{mockFileReader()} & \texttt{helpers/\allowbreak mountWithVuetify.js} & Substitui o \texttt{FileReader} por uma versão síncrona, para testar pré-visualizações de imagem. \\
+		\texttt{mountPage(Página, \{ path, pinia \})} & \texttt{helpers/\allowbreak mountPage.js} & Monta uma página completa dentro de um \texttt{v-app}, com \textit{router} em memória, Pinia e Vuetify. Devolve \texttt{\{ wrapper, router, page \}}. \\
+		\texttt{findButton(wrapper, texto)} & \texttt{helpers/\allowbreak mountPage.js} & Encontra um botão pelo texto visível. \\
+		\texttt{createTestRouter()} & \texttt{helpers/\allowbreak testRouter.js} & Cria um \textit{router} em memória com páginas vazias. \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor.}
+\end{table}
+
+O arquivo \texttt{tests/setup.js} adiciona as APIs de navegador usadas pelo Vuetify que o jsdom não implementa
+(\texttt{ResizeObserver}, \texttt{IntersectionObserver}, \texttt{visualViewport}).
+
+\section*{Como escrever testes em cada camada}
+
+\subsection*{\textit{Stores} do Pinia}
+
+Crie um Pinia novo antes de cada teste e simule apenas o serviço da API:
+
+{\footnotesize
+\begin{verbatim}
+import { createPinia, setActivePinia } from 'pinia';
+import { useAuthStore } from '@/store/auth';
+import { authService } from '@/services/api';
+
+jest.mock('@/services/api', () => ({
+  authService: { login: jest.fn() },
+}));
+
+beforeEach(() => {
+  setActivePinia(createPinia());
+  localStorage.clear();
+  jest.clearAllMocks();
+});
+
+it('salva a sessão após o login', async () => {
+  authService.login.mockResolvedValue({ data: { jwt: 'token', user: { id: 1 } } });
+
+  await useAuthStore().login({ identifier: 'maria', password: 'segredo1' });
+
+  expect(localStorage.getItem('agromart_token')).toBe('token');
+});
+\end{verbatim}
+}
+
+\subsection*{Componentes}
+
+Use \texttt{mountWithVuetify} e verifique o que o usuário vê e os eventos emitidos:
+
+{\footnotesize
+\begin{verbatim}
+import BasketCard from '@/components/BasketCard.vue';
+import { mountWithVuetify } from '../helpers/mountWithVuetify';
+
+it('emite edit ao clicar em Editar', async () => {
+  const wrapper = mountWithVuetify(BasketCard, {
+    props: { basket: { id: 1, quantidade: 3 } },
+  });
+
+  await wrapper.findAll('.v-card-actions button')[1].trigger('click');
+
+  expect(wrapper.emitted('edit')).toHaveLength(1);
+  wrapper.unmount();
+});
+\end{verbatim}
+}
+
+\subsection*{Páginas}
+
+Use \texttt{mountPage}, que já monta o \textit{layout}, o \textit{router} e o Pinia. Para conferir uma navegação, espere o \textit{router} terminar:
+
+{\footnotesize
+\begin{verbatim}
+const { wrapper, router } = await mountPage(HomePage, { path: '/', pinia });
+const navegou = new Promise((resolve) => router.afterEach(() => resolve()));
+
+await findButton(wrapper, 'Nova Cesta').trigger('click');
+await navegou;
+
+expect(router.currentRoute.value.name).toBe('Cestas');
+\end{verbatim}
+}
+
+Diálogos do Vuetify são renderizados fora do componente. Para encontrá-los, busque em \texttt{document.body} e limpe o \texttt{body} no \texttt{afterEach}.
+
+\section*{Boas práticas}
+
+\begin{enumerate}
+	\item \textbf{Descreva o comportamento no nome do teste}, em português e do ponto de vista de quem usa:
+	\texttt{'mostra o erro da API e permanece no login'}, e não \texttt{'testa handleLogin'}.
+	\item \textbf{Siga a estrutura preparar, executar e verificar}, com uma linha em branco entre as etapas.
+	\item \textbf{Teste um comportamento por caso.} Para variações do mesmo comportamento, use \texttt{it.each}.
+	\item \textbf{Simule apenas a fronteira com a API.} Use o Pinia, o Vuetify e o \textit{router} reais sempre que possível.
+	\item \textbf{Use dados no formato real da API.} O Strapi do AgroMart devolve os campos achatados
+	(\texttt{basket.valor}, e não \texttt{basket.attributes.valor}). Dados em outro formato podem esconder defeitos.
+	\item \textbf{Não dependa do relógio real.} Para datas, use:
+{\footnotesize
+\begin{verbatim}
+jest.useFakeTimers({
+  now,
+  doNotFake: ['setTimeout', 'nextTick', 'setImmediate', 'queueMicrotask'],
+})
+\end{verbatim}
+}
+	\item \textbf{Não use esperas com tempo fixo.} Prefira \texttt{flushPromises()} ou aguarde o evento esperado, como o \texttt{afterEach} do \textit{router}.
+	\item \textbf{Restaure os \textit{mocks}} com \texttt{jest.restoreAllMocks()} no \texttt{afterEach}.
+	\item \textbf{Silencie apenas os \textit{logs} esperados}, com
+{\footnotesize
+\begin{verbatim}
+jest.spyOn(console, 'error').mockImplementation(() => {})
+\end{verbatim}
+}
+	e verifique-os quando fizerem parte do comportamento.
+\end{enumerate}
+
+\section*{Testes de caracterização}
+
+Quando um teste revela um comportamento que parece incorreto, ele registra o comportamento \textbf{atual}, e não o esperado, com um comentário que explica a divergência:
+
+{\footnotesize
+\begin{verbatim}
+// Teste de caracterização: validateToken captura o erro e retorna false,
+// então um token rejeitado pelo servidor não encerra a sessão.
+it('mantém a sessão mesmo quando o servidor rejeita o token', async () => {
+  // ...
+});
+\end{verbatim}
+}
+
+Esses testes não corrigem o código. Eles tornam o comportamento visível e protegem contra mudanças acidentais.
+\textbf{Ao corrigir um desses defeitos}, atualize o teste para o comportamento correto e remova o comentário de caracterização.
+
+Para encontrar todos eles, busque por ``Teste de caracterização'' na pasta \texttt{tests/}.
+
+\section*{Critérios mínimos para contribuições}
+
+Todo \textit{pull request} que altere arquivos em \texttt{src/} deve:
+
+\begin{itemize}
+	\item incluir testes para o comportamento novo ou alterado;
+	\item incluir, ao corrigir um defeito, um teste que reproduza o defeito;
+	\item passar no \textit{lint} e em toda a suíte de testes;
+	\item atingir pelo menos \textbf{80\% de cobertura no código novo}, que é a condição do portão de qualidade padrão do SonarCloud (\textit{Sonar way});
+	\item não reduzir a cobertura geral do projeto.
+\end{itemize}
+
+Componentes e páginas novos devem ter, no mínimo, um teste do que é exibido e um teste para cada ação ou evento disponível ao usuário.
+
+\section*{Código sem testes}
+
+Alguns trechos não são utilizados pela aplicação e, por isso, não têm testes:
+
+\begin{itemize}
+	\item \texttt{src/utils/performance.js};
+	\item \texttt{src/components/HelloWorld.vue};
+	\item partes de \texttt{src/utils/offline.js} e \texttt{src/services/api.js}.
+\end{itemize}
+
+Antes de usar algum desses trechos, escreva os testes correspondentes.
+Se forem removidos, a cobertura geral aumenta sem nenhuma outra mudança.
+
+\end{apendicesenv}
