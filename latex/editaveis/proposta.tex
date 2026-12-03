@@ -1,7 +1,7 @@
-\chapter{Ampliação da cobertura de testes do AgroMart \textit{Web}}
+\chapter{Ampliação da cobertura de testes do Agromart \textit{Web}}
 \label{cap:solucao}
 
-Este capítulo apresenta a solução desenvolvida para a manutenção do repositório \textit{interface-web}\footnote{Disponível em: \url{https://github.com/AgroMart/interface-web}.}, que contém a aplicação \textit{web} do AgroMart.
+Este capítulo apresenta a solução desenvolvida para a manutenção do repositório \textit{interface-web}\footnote{Disponível em: \url{https://github.com/Agromart/interface-web}.}, que contém a aplicação \textit{web} do Agromart.
 A solução consiste em um conjunto de cinco ações para avaliar o estado do projeto, ampliar a cobertura de testes e registrar a evolução das métricas de qualidade.
 A Figura~\ref{fig:fluxo-solucao} resume essas ações e a ordem em que são executadas.
 
@@ -38,21 +38,106 @@ A terceira é a implementação dos testes, realizada em três ciclos, um para c
 A quarta é o acompanhamento das métricas ao fim de cada ciclo, que indica o efeito dos testes antes de seguir para o próximo grupo (Seção~\ref{sec:acompanhamento}).
 A quinta é a documentação de orientações de teste para contribuições futuras (Seção~\ref{sec:documentacao}).
 Cada ação corresponde a um dos objetivos específicos apresentados no Capítulo~1.
+O cronograma de execução dessas ações é apresentado no Apêndice~\ref{ap:cronograma}.
 
 \section{Escolha do repositório}
 \label{sec:escolha-repositorio}
 
-O AgroMart é composto por diferentes aplicações, como a aplicação \textit{web} de gerenciamento da CSA, o aplicativo móvel e os serviços de apoio à implantação, cada uma mantida em seu próprio repositório.
-Entre elas, este trabalho se concentra no \textit{interface-web}, por dois motivos.
-O primeiro é a afinidade do autor com o desenvolvimento \textit{web}, em comparação com o desenvolvimento para dispositivos móveis.
-O segundo é a situação do repositório: no início do trabalho, ele possuía apenas um teste automatizado, que verificava um único componente.
+O Agromart é composto por diferentes aplicações, como a aplicação \textit{web} de gerenciamento da CSA, o aplicativo móvel e os serviços de apoio à implantação, cada uma mantida em seu próprio repositório.
+Entre elas, este trabalho se concentra no \textit{interface-web}, por três motivos técnicos.
+
+O primeiro é o papel da aplicação: é por meio dela que a CSA é gerenciada, de modo que defeitos nesse código afetam diretamente a operação da comunidade.
+O segundo é a situação do repositório: no início do trabalho, ele possuía apenas um teste automatizado, que verificava um único componente, e cobertura de 0,5\%.
 Isso o torna um caso representativo do problema descrito no Capítulo~1 e permite acompanhar a evolução da cobertura a partir de um ponto de partida próximo de zero.
+O terceiro é o tamanho do código: com 2.186 linhas elegíveis para cobertura, o repositório comporta a ampliação planejada dentro do prazo de um trabalho de conclusão de curso.
+
+Como fator secundário, pesou também a afinidade do autor com o desenvolvimento \textit{web}, em comparação com o desenvolvimento para dispositivos móveis.
+
+\section{Arquitetura do Agromart \textit{Web} e integração da solução}
+\label{sec:arquitetura-solucao}
+
+O Agromart \textit{Web} é uma aplicação de página única desenvolvida em Vue 3, cujo código-fonte, na pasta \texttt{src/}, se organiza em três camadas (Figura~\ref{fig:arquitetura}).
+As páginas são as telas completas da aplicação, os componentes e \textit{layouts} são partes reutilizáveis da interface, construídas com o Vuetify
+e a lógica em JavaScript reúne a configuração das rotas (Vue Router), o gerenciamento de estado (Pinia), os serviços de comunicação com a Interface de Programação de Aplicações (API, do inglês \textit{Application Programming Interface}) por meio do Axios e funções utilitárias.
+Os dados exibidos vêm da API do Agromart, desenvolvida em Strapi em um repositório separado, que está fora do escopo deste trabalho.
+
+\begin{figure}[htb]
+	\centering
+	\caption[Arquitetura do Agromart \textit{Web} e ferramentas deste trabalho]{Arquitetura do Agromart \textit{Web} e relação com as ferramentas deste trabalho. Os elementos em cinza foram introduzidos neste trabalho}
+	\label{fig:arquitetura}
+	\begin{tikzpicture}[
+		font=\footnotesize,
+		camada/.style={draw, rounded corners=2pt, text width=5.6cm, minimum height=1.25cm, align=center, fill=white},
+		teste/.style={draw, rounded corners=2pt, text width=4.4cm, minimum height=1.25cm, align=center, fill=black!12},
+		etapa/.style={draw, rounded corners=2pt, text width=2.25cm, minimum height=1.25cm, align=center, fill=white, inner sep=3pt},
+		novo/.style={fill=black!12},
+		seta/.style={-{Stealth[length=2mm]}, thick},
+		grupo/.style={draw, dashed, rounded corners=4pt, inner sep=7pt},
+		rotulo/.style={font=\footnotesize\bfseries, anchor=south west, inner sep=2pt}
+	]
+		% Camadas da aplicação
+		\node[camada] (pag)  at (0,0)    {\textbf{Páginas} (\texttt{pages/})\\Vue 3 + Vuetify};
+		\node[camada] (comp) at (0,-1.8) {\textbf{Componentes e \textit{layouts}}\\(\texttt{components/}, \texttt{layouts/})\\Vue 3 + Vuetify};
+		\node[camada] (log)  at (0,-3.6) {\textbf{Lógica em JavaScript}\\rotas (Vue Router), estado (Pinia),\\serviços (Axios) e utilitários};
+		\draw[seta] (pag) -- node[right] {usa} (comp);
+		\draw[seta] (comp) -- node[right] {usa} (log);
+		\node[grupo, fit=(pag)(comp)(log)] (app) {};
+		\node[rotulo] at (app.north west) {Agromart \textit{Web} (\texttt{src/})};
+
+		% API externa
+		\node[camada, dashed, text width=2.8cm] (api) at (0,-5.9) {API Strapi\\(fora do escopo)};
+		\draw[seta] (log) -- node[right, pos=0.6] {HTTP} (api);
+
+		% Suíte de testes
+		\node[teste] (g3) at (7.6,0)    {\textbf{Grupo 3}\\testes das páginas};
+		\node[teste] (g2) at (7.6,-1.8) {\textbf{Grupo 2}\\testes dos componentes};
+		\node[teste] (g1) at (7.6,-3.6) {\textbf{Grupo 1}\\testes da lógica};
+		\node[teste] (sim) at (7.6,-5.9) {Simulações da API\\e funções auxiliares};
+		\node[grupo, fit=(g3)(g1)(sim)] (testes) {};
+		\node[rotulo] at (testes.north west) {Suíte de testes (\texttt{tests/unit/})};
+		\node[font=\scriptsize, anchor=north] at (testes.south) {Jest + Vue Test Utils (\textit{jsdom})};
+		\draw[seta] (g3) -- node[above] {testa} (pag);
+		\draw[seta] (g2) -- node[above] {testa} (comp);
+		\draw[seta] (g1) -- node[above] {testa} (log);
+		\draw[seta, dashed] (sim) -- node[above] {substitui} (api);
+
+		% Integração contínua
+		\node[etapa]       (s1) at (-2.6,-8.9) {Instalação\\(\texttt{npm install})};
+		\node[etapa, novo] (s2) at (0.15,-8.9) {Verificação\\de estilo (\textit{lint})};
+		\node[etapa, novo] (s3) at (2.9,-8.9)  {Testes (Jest)\\com cobertura};
+		\node[etapa]       (s4) at (5.65,-8.9) {Geração da\\versão (\textit{build})};
+		\node[etapa, novo] (s5) at (8.4,-8.9)  {Análise no\\SonarQube};
+		\draw[seta] (s1) -- (s2);
+		\draw[seta] (s2) -- (s3);
+		\draw[seta] (s3) -- (s4);
+		\draw[seta] (s4) -- (s5);
+		\node[grupo, fit=(s1)(s5)] (ci) {};
+		\node[rotulo] at (ci.north west) {GitHub Actions (\texttt{ci.yml}), a cada \textit{push} ou \textit{pull request}};
+		\draw[seta] (s3.south) -- (2.9,-10.5) -- node[below] {relatório \texttt{lcov.info}} (7.9,-10.5) -- (7.9,-9.53);
+
+		% Resultado
+		\node[teste, text width=6cm] (sonar) at (6.1,-12) {\textbf{SonarQube}: métricas, cobertura\\e portão de qualidade,\\exibidos no \textit{pull request}};
+		\draw[seta] (8.9,-9.53) -- (8.9,-11.37);
+	\end{tikzpicture}
+	\fonte{Elaborado pelo autor.}
+\end{figure}
+
+A contribuição deste trabalho se encaixa nessa arquitetura em dois pontos.
+O primeiro é a suíte de testes, na pasta \texttt{tests/unit/}, cuja organização espelha as camadas da aplicação:
+cada camada tem seus próprios testes, escritos com Jest e Vue Test Utils e executados em um navegador simulado (\textit{jsdom}).
+Como os testes não dependem da API real, as chamadas a ela são substituídas por simulações, que, junto com funções auxiliares para montar componentes e páginas, são compartilhadas entre os grupos.
+A ordem dos grupos, da lógica para as páginas, é justificada na Seção~\ref{sec:criterios-priorizacao}.
+
+O segundo ponto é a integração contínua: o repositório já contava com um fluxo do GitHub Actions que instalava as dependências e gerava a versão de produção da aplicação a cada \textit{push} ou \textit{pull request}.
+Foram acrescentadas nesse fluxo a verificação de estilo, a execução dos testes com coleta de cobertura e a análise no SonarQube.
+O Jest gera o relatório de cobertura (\texttt{lcov.info}), que o SonarQube importa e combina com a análise estática do código, como descrito na Seção~\ref{sec:limitacoes-estatica}.
+O resultado, incluindo a avaliação do portão de qualidade, é exibido no próprio \textit{pull request}.
 
 \section{Análise inicial}
 \label{sec:analise-inicial}
 \label{sec:problemas-identificados}
 
-A análise inicial é feita com o SonarCloud, executado automaticamente pelo GitHub Actions a cada alteração no repositório.
+A análise inicial é feita com o SonarQube, executado automaticamente pelo GitHub Actions a cada alteração no repositório.
 A análise de 19 de junho de 2026 estabelece a linha de base do trabalho, apresentada na Tabela~\ref{tab:linha-de-base}.
 
 \begin{table}[htb]
@@ -77,7 +162,7 @@ A análise de 19 de junho de 2026 estabelece a linha de base do trabalho, aprese
 		Portão de qualidade & Reprovado \\
 		\hline
 	\end{tabular}
-	\fonte{Elaborado pelo autor a partir de dados do SonarCloud coletados em 19/06/2026.}
+	\fonte{Elaborado pelo autor a partir de dados do SonarQube, obtidos pela API pública da ferramenta, referentes à análise de 19/06/2026.}
 \end{table}
 
 O principal problema identificado é a cobertura de testes: das 2.186 linhas que contêm instruções, apenas 14 são executadas por algum teste, e das 1.116 condições, apenas uma.
@@ -96,15 +181,27 @@ Como são executadas no navegador e apenas sobre o texto digitado pelo próprio 
 Por isso, esses pontos são avaliados como riscos aceitáveis e não são tratados neste trabalho.
 Como ainda não foram marcados como revisados na ferramenta, a classificação de revisão de segurança permanece em E.
 
+O portão de qualidade \textit{Sonar way}, descrito na Seção~\ref{sec:cobertura}, foi reprovado na linha de base por duas de suas seis condições,
+ambas avaliadas sobre o código novo~\cite{sonarqube_qualitygates}.
+A primeira é a cobertura de testes do código novo, de 0,3\%, muito abaixo dos 80\% exigidos.
+Esse valor difere dos 0,5\% da Tabela~\ref{tab:linha-de-base} porque o portão avalia apenas o código considerado novo pela ferramenta,
+isto é, o código adicionado ou alterado desde a versão anterior do projeto, enquanto a tabela apresenta a cobertura de todo o código.
+A segunda é a revisão dos pontos sensíveis de segurança, que exige que todos estejam revisados, enquanto nenhum dos dois havia sido.
+As demais condições foram atendidas: as classificações de confiabilidade, segurança e manutenibilidade foram A,
+e a densidade de linhas duplicadas, de 1,7\%, ficou abaixo do limite de 3\%.
+Portanto, a reprovação decorre da soma desses dois fatores, mas apenas a cobertura exige um esforço significativo para ser corrigida,
+já que a outra condição depende somente do registro da revisão na ferramenta.
+
 \subsection{Métricas acompanhadas}
 
-Ao relacionar as métricas apresentadas pelo SonarQube com o modelo de qualidade da ISO/IEC 25010, é possível observar que a ferramenta concentra sua capacidade de avaliação em apenas três das nove características definidas pela norma: confiabilidade, segurança e, principalmente, manutenibilidade, sendo essa última a mais representada, por meio de métricas como complexidade ciclomática, complexidade cognitiva, duplicidade de código e cobertura de testes, com destaque para a subcaracterística de testabilidade, diretamente associada à cobertura de testes e ao foco deste trabalho~\cite{iso25010,sonarqube}.
+Ao relacionar as métricas apresentadas pelo SonarQube com o modelo de qualidade da ISO/IEC 25010, é possível observar que a ferramenta concentra sua capacidade de avaliação em apenas três das nove características definidas pela norma: confiabilidade, segurança e, principalmente, manutenibilidade, sendo essa última a mais representada, por meio de métricas como complexidade ciclomática, complexidade cognitiva, duplicidade de código e cobertura de testes, com destaque para a subcaracterística de testabilidade, diretamente associada à cobertura de testes e à complexidade ciclomática, e que é o foco deste trabalho~\cite{iso25010,sonarqube}.
 
 Essa concentração vem da natureza estática da análise realizada pela ferramenta: por não executar o software em condições reais de uso, o SonarQube não é capaz de avaliar características como adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, proteção e portabilidade, uma vez que a verificação dessas características depende de testes dinâmicos, avaliação humana ou execução em múltiplos ambientes~\cite{iso25010}.
 
 Dessa forma, o recorte deste trabalho em torno da manutenibilidade e, mais especificamente, da testabilidade, não decorre de uma escolha arbitrária, mas do próprio limite de alcance do diagnóstico da ferramenta utilizada, o que reforça a necessidade de se interpretar os resultados do SonarQube como uma medida parcial, e não integral, da qualidade de um produto de software.
 
 A Tabela~\ref{tab:metricas-iso25010} relaciona cada métrica do SonarQube à característica e à subcaracterística da ISO/IEC 25010 que ela avalia.
+Esse mapeamento foi elaborado pelo autor, a partir das definições das subcaracterísticas da ISO/IEC 25010, das definições das métricas na documentação do SonarQube e da literatura sobre as métricas de complexidade~\cite{iso25010, sonarqube_metricdefs, mccabe1976complexity, campbell2023cognitive}.
 Ela também define o recorte deste trabalho: entre essas métricas, a cobertura de testes, ligada à testabilidade, é a métrica acompanhada ao longo dos ciclos,
 enquanto as demais são usadas para descrever o estado do projeto na linha de base.
 
@@ -112,27 +209,28 @@ enquanto as demais são usadas para descrever o estado do projeto na linha de ba
     \centering
     \caption[Métricas do SonarQube e características da ISO/IEC 25010]{Relação entre as métricas do SonarQube e as características/subcaracterísticas da ISO/IEC 25010}
     \label{tab:metricas-iso25010}
-    \begin{tabular}{p{4cm}p{3.5cm}p{5cm}}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}}
         \hline
         \textbf{Métrica do SonarQube} & \textbf{Característica} & \textbf{Subcaracterística} \\
         \hline
-        Defeitos / classificação de confiabilidade & Confiabilidade & Maturidade \\
-        Vulnerabilidades / classificação de segurança & Segurança & Confidencialidade / Integridade \\
-        Pontos sensíveis de segurança / classificação de revisão de segurança & Segurança & Não repúdio / Responsabilização \\
-        Más práticas de código & Manutenibilidade & Modificabilidade \\
-        Complexidade ciclomática & Manutenibilidade & Analisabilidade \\
+        Defeitos / classificação de confiabilidade & Confiabilidade & Ausência de falhas \\
+        Vulnerabilidades / classificação de segurança & Segurança & Confidencialidade / Integridade / Resistência \\
+        Pontos sensíveis de segurança / classificação de revisão de segurança & Segurança & Confidencialidade / Integridade / Resistência \\
+        Más práticas de código & Manutenibilidade & Analisabilidade / Modificabilidade \\
+        Complexidade ciclomática & Manutenibilidade & Testabilidade / Analisabilidade \\
         Complexidade cognitiva & Manutenibilidade & Analisabilidade / Modificabilidade \\
-        Linhas e blocos duplicados & Manutenibilidade & Reusabilidade \\
+        Linhas e blocos duplicados & Manutenibilidade & Modificabilidade \\
         Cobertura de testes & Manutenibilidade & Testabilidade \\
-        Razão de dívida técnica / classificação de manutenibilidade & Manutenibilidade & Síntese das subcaracterísticas anteriores \\
+        Razão de dívida técnica / classificação de manutenibilidade & Manutenibilidade & Analisabilidade / Modificabilidade (derivada das más práticas) \\
         \hline
     \end{tabular}
+    \fonte{Elaborado pelo autor com base em \citeonline{iso25010} e \citeonline{sonarqube_metricdefs}.}
 \end{table}
 
 \subsection{Meta de cobertura}
 \label{sec:meta-cobertura}
 
-No caso do AgroMart \textit{Web}, o problema identificado não é um código novo mal testado, mas sim um déficit acumulado de cobertura em praticamente todo o código já existente.
+No caso do Agromart \textit{Web}, o problema identificado não é um código novo mal testado, mas sim um déficit acumulado de cobertura em praticamente todo o código já existente.
 Por esse motivo, este trabalho opta por utilizar o valor de 80\% como referência de cobertura \textbf{global} do repositório, e não apenas do código novo, divergindo conscientemente da aplicação padrão recomendada pelo \textit{Sonar way}, descrita na Seção~\ref{sec:cobertura}.
 Essa divergência se justifica pela natureza do problema abordado: trata-se de uma dívida técnica pré-existente, e não de uma preocupação com a qualidade de contribuições futuras ao código.
 O valor de 80\% é mantido como referência numérica por ser o padrão de mercado adotado pela ferramenta e reconhecido na literatura como um nível de cobertura considerado aceitável em contextos tradicionais de desenvolvimento~\cite{valente2020engenharia}.
@@ -205,11 +303,12 @@ A Tabela~\ref{tab:priorizacao} apresenta a ordem resultante.
 		28 & \texttt{pages/ProductsPage.vue} & 96 & 57 & 153 & 11 \\
 		\hline
 	\end{tabular}
-	\fonte{Elaborado pelo autor a partir de dados do SonarCloud coletados em 19/06/2026. Linhas e condições indicam os elementos não cobertos por testes.}
+	\fonte{Elaborado pelo autor a partir de dados do SonarQube coletados em 19/06/2026. Linhas e condições indicam os elementos não cobertos por testes.}
 \end{table}
 
-O arquivo \texttt{utils/performance.js}, primeiro da ordem, e \texttt{components/HelloWorld.vue}, do grupo 2, não recebem testes por não serem utilizados
-pela aplicação, conforme descrito na Seção~\ref{sec:codigo-nao-utilizado}.
+{\sloppy
+Os arquivos \texttt{utils/performance.js}, primeiro da ordem, e \texttt{components/HelloWorld.vue}, do grupo 2, não recebem testes por não serem utilizados
+pela aplicação, conforme descrito na Seção~\ref{sec:codigo-nao-utilizado}.\par}
 
 \section{Implementação dos testes}
 \label{sec:implementacao-testes}
@@ -220,7 +319,7 @@ Cada caso de teste é derivado do comportamento esperado da unidade, verificando
 Como o projeto não dispõe de uma especificação formal de requisitos, o comportamento esperado de cada unidade é inferido a partir do próprio código, da interface e do uso da aplicação.
 Já a escolha de quais unidades e caminhos testar é orientada pelo critério estrutural: as linhas e condições não exercitadas, apontadas pelo SonarQube, indicam onde faltam casos de teste.
 
-Como o Desenvolvimento Orientado a Testes (TDD) não foi adotado ao longo do desenvolvimento do AgroMart \textit{Web}, os testes deste trabalho
+Como o Desenvolvimento Orientado a Testes (TDD) não foi adotado ao longo do desenvolvimento do Agromart \textit{Web}, os testes deste trabalho
 são escritos depois da implementação, o que torna o aumento da cobertura retroativo e mais difícil do que em um fluxo orientado a testes desde a origem.
 
 Os testes são escritos com o Jest e, nos componentes e páginas, com o Vue Test Utils, que monta cada componente com a biblioteca de interface Vuetify, como na aplicação.
@@ -230,7 +329,7 @@ Cada grupo de unidades da Seção~\ref{sec:criterios-priorizacao} é implementad
 \subsection{Testes de caracterização}
 \label{sec:uso-caracterizacao}
 
-Como o AgroMart \textit{Web} se enquadra na definição de código legado de Feathers, por não possuir testes, parte dos testes escritos segue a abordagem de testes de caracterização (Seção~\ref{sec:testes-caracterizacao}).
+Como o Agromart \textit{Web} se enquadra na definição de código legado de Feathers, por não possuir testes, parte dos testes escritos segue a abordagem de testes de caracterização (Seção~\ref{sec:testes-caracterizacao}).
 Na maioria dos casos, o comportamento observado coincide com o esperado, e o teste é escrito normalmente.
 Quando o teste revela um comportamento que diverge do que a interface sugere, como uma tela que informa sucesso sem salvar os dados,
 ele passa a afirmar o comportamento atual, e um comentário no próprio teste, iniciado por ``Teste de caracterização'', descreve a divergência.
@@ -246,7 +345,7 @@ Ao todo, são escritos 32 testes de caracterização, distribuídos em 15 arquiv
 
 Durante a escrita dos testes, identifica-se também código que não é utilizado pela aplicação.
 O arquivo \texttt{utils/performance.js} não é importado por nenhum outro módulo, e o componente
-\texttt{HelloWorld.vue} é um resquício do modelo inicial gerado pelo Vue CLI.
+\texttt{HelloWorld.vue} é um resquício do modelo inicial gerado pelo Vue CLI, a interface de linha de comando (CLI, do inglês \textit{Command Line Interface}) do Vue.
 Além deles, partes de \texttt{utils/offline.js}, como as rotinas de compressão e de estimativa de uso
 de dados, e de \texttt{services/api.js}, como as consultas de planos e de assinantes, estão
 implementadas, mas não são chamadas em nenhum ponto do código.
@@ -258,7 +357,7 @@ apenas os dois arquivos sem uso somam 184 dos 3.302 elementos a cobrir (linhas e
 \section{Acompanhamento das métricas}
 \label{sec:acompanhamento}
 
-Ao fim de cada ciclo, os testes do grupo são enviados ao repositório em um \textit{pull request}, e o GitHub Actions executa a suíte de testes com coleta de cobertura e, em seguida, a análise do SonarCloud.
+Ao fim de cada ciclo, os testes do grupo são enviados ao repositório em um \textit{pull request}, e o GitHub Actions executa a suíte de testes com coleta de cobertura e, em seguida, a análise do SonarQube.
 Os valores de cobertura do projeto são obtidos pela API pública da ferramenta e comparados com os da linha de base e dos ciclos anteriores.
 Esse acompanhamento permite verificar o efeito de cada ciclo antes de seguir para o próximo grupo, e seus resultados são apresentados no Capítulo~\ref{cap:resultados}.
 
@@ -281,3 +380,25 @@ O guia completo é reproduzido no Apêndice~\ref{ap:guia-testes} e é organizado
 
 O último critério retoma a abordagem \textit{Clean as You Code} descrita na Seção~\ref{sec:cobertura}.
 Com a cobertura do código existente já elevada, exigir 80\% apenas do código novo passa a ser suficiente para que a cobertura geral não volte a cair.
+
+\section{Considerações sobre o capítulo}
+\label{sec:consideracoes-solucao}
+
+Este capítulo apresentou a solução desenvolvida para ampliar a cobertura de testes do Agromart \textit{Web}.
+O repositório \textit{interface-web} foi escolhido pelo papel da aplicação na gestão da CSA, pela cobertura próxima de zero e por um tamanho compatível com o prazo do trabalho.
+A solução se integra à arquitetura existente em dois pontos: uma suíte de testes que espelha as camadas da aplicação
+e um fluxo de integração contínua que executa os testes e envia a cobertura ao SonarQube a cada \textit{pull request}.
+
+A análise inicial mostrou que a cobertura de testes era o principal problema do projeto, com 0,5\%, e uma das duas causas da reprovação do portão de qualidade,
+enquanto as demais métricas indicavam boa manutenibilidade.
+Por isso, a cobertura, ligada à testabilidade, foi escolhida como a métrica acompanhada, com a meta de 80\% aplicada a todo o código.
+As unidades foram priorizadas e divididas em três grupos, da lógica em JavaScript às páginas, e os testes de cada grupo foram implementados em um ciclo próprio.
+Durante a implementação, os testes de caracterização registraram comportamentos divergentes sem alterar o código da aplicação
+e os trechos não utilizados foram documentados em vez de testados.
+Por fim, o guia de testes estabelece critérios para que as contribuições seguintes mantenham a cobertura alcançada.
+
+Os efeitos dessas ações sobre as métricas do projeto são apresentados no Capítulo~\ref{cap:resultados},
+que descreve a evolução da cobertura ao longo dos três ciclos e os comportamentos registrados pelos testes de caracterização.
+Duas decisões tomadas neste capítulo condicionam a leitura desses resultados:
+a meta de 80\% aplicada a todo o código, mais exigente que a condição padrão do portão de qualidade, que considera apenas o código novo,
+e a manutenção dos trechos não utilizados, que continuam contabilizados pelo SonarQube e impedem que a cobertura alcance 100\%.

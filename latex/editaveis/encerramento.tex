@@ -2,7 +2,7 @@
 
 \section{Considerações finais}
 
-Este trabalho partiu do diagnóstico de baixa cobertura de testes no AgroMart \textit{Web}: na linha de base, apenas 0,5\% do código era exercitado por testes automatizados,
+Este trabalho partiu do diagnóstico de baixa cobertura de testes no Agromart \textit{Web}: na linha de base, apenas 0,5\% do código era exercitado por testes automatizados,
 o que tornava qualquer alteração arriscada para a manutenção e a evolução da aplicação.
 Para enfrentar esse problema, foi aplicada uma solução em cinco ações: análise inicial, mapeamento e priorização das unidades,
 implementação dos testes em três ciclos, acompanhamento das métricas e documentação para contribuições futuras.
@@ -10,9 +10,9 @@ implementação dos testes em três ciclos, acompanhamento das métricas e docum
 Ao final dos três ciclos, a suíte passou de um para 463 testes, e a cobertura do projeto chegou a 88,0\%, acima da meta de 80\% definida para o trabalho.
 Além do aumento da cobertura, os testes de caracterização registraram 32 comportamentos que divergem do esperado, incluindo 13 defeitos,
 como a falha que impede a página de cestas de exibir as cestas cadastradas.
-Esses comportamentos não foram corrigidos, mas passam a estar documentados e protegidos por testes, de modo que sua correção futura se torne uma mudança explícita.
+Esses comportamentos não foram corrigidos, mas passam a estar documentados e registrados por testes, de modo que sua correção futura se torne uma mudança explícita.
 
-Assim, a principal contribuição deste trabalho é deixar o AgroMart \textit{Web} em condições de ser alterado com segurança:
+Assim, a principal contribuição deste trabalho é deixar o Agromart \textit{Web} em condições de ser alterado com segurança:
 o código existente está coberto por testes, os defeitos conhecidos estão registrados e o guia de testes estabelece critérios
 para que novas contribuições mantenham esse nível de qualidade.
 
@@ -27,4 +27,4 @@ Os testes deste trabalho são de unidade e de componente, com a comunicação co
 testes de integração com a API real e testes de ponta a ponta permitiriam verificar o funcionamento da aplicação como um todo.
 
 Por fim, recomenda-se configurar o portão de qualidade do SonarQube como critério obrigatório para aceitar novas contribuições,
-exigindo 80\% de cobertura no código novo, e estender a mesma abordagem aos demais repositórios do AgroMart, como o aplicativo móvel e a API.
+exigindo 80\% de cobertura no código novo, e estender a mesma abordagem aos demais repositórios do Agromart, como o aplicativo móvel e a API.

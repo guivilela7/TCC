@@ -9,7 +9,7 @@ Este apêndice reproduz o guia de testes elaborado na última ação da soluçã
 disponível no repositório \textit{interface-web} no arquivo \texttt{docs/TESTES.md}.
 
 Este guia descreve como os testes do \textit{interface-web} estão organizados, como executá-los e quais critérios uma contribuição precisa atender.
-A suíte usa \textbf{Jest 29}, \textbf{Vue Test Utils 2} e \textbf{jsdom}, e a cobertura é acompanhada no \textbf{SonarCloud} a cada \textit{pull request}.
+A suíte usa \textbf{Jest 29}, \textbf{Vue Test Utils 2} e \textbf{jsdom}, e a cobertura é acompanhada no \textbf{SonarQube} a cada \textit{pull request}.
 
 \section*{Como executar}
 
@@ -22,7 +22,7 @@ npx jest tests/unit/store/auth.spec.js   # executa um único arquivo
 }
 
 O GitHub Actions executa, a cada \textit{push} e \textit{pull request} para \texttt{main} ou \texttt{devel}, nesta ordem:
-\texttt{npm run lint}, \texttt{npm run test:coverage}, \texttt{npm run build} e a análise do SonarCloud, que lê o arquivo \texttt{coverage/lcov.info}.
+\texttt{npm run lint}, \texttt{npm run test:coverage}, \texttt{npm run build} e a análise do SonarQube, que lê o arquivo \texttt{coverage/lcov.info}.
 
 Se os testes de páginas falharem localmente apenas com \texttt{-{}-coverage}, limpe o cache do Jest com \texttt{npx jest -{}-clearCache}.
 No CI isso não acontece, porque cada execução começa sem cache.
@@ -161,7 +161,7 @@ Diálogos do Vuetify são renderizados fora do componente. Para encontrá-los, b
 	\item \textbf{Siga a estrutura preparar, executar e verificar}, com uma linha em branco entre as etapas.
 	\item \textbf{Teste um comportamento por caso.} Para variações do mesmo comportamento, use \texttt{it.each}.
 	\item \textbf{Simule apenas a fronteira com a API.} Use o Pinia, o Vuetify e o \textit{router} reais sempre que possível.
-	\item \textbf{Use dados no formato real da API.} O Strapi do AgroMart devolve os campos achatados
+	\item \textbf{Use dados no formato real da API.} O Strapi do Agromart devolve os campos achatados
 	(\texttt{basket.valor}, e não \texttt{basket.attributes.valor}). Dados em outro formato podem esconder defeitos.
 	\item \textbf{Não dependa do relógio real.} Para datas, use:
 {\footnotesize
@@ -210,7 +210,7 @@ Todo \textit{pull request} que altere arquivos em \texttt{src/} deve:
 	\item incluir testes para o comportamento novo ou alterado;
 	\item incluir, ao corrigir um defeito, um teste que reproduza o defeito;
 	\item passar no \textit{lint} e em toda a suíte de testes;
-	\item atingir pelo menos \textbf{80\% de cobertura no código novo}, que é a condição do portão de qualidade padrão do SonarCloud (\textit{Sonar way});
+	\item atingir pelo menos \textbf{80\% de cobertura no código novo}, que é a condição do portão de qualidade padrão do SonarQube (\textit{Sonar way});
 	\item não reduzir a cobertura geral do projeto.
 \end{itemize}
 
@@ -228,5 +228,35 @@ Alguns trechos não são utilizados pela aplicação e, por isso, não têm test
 
 Antes de usar algum desses trechos, escreva os testes correspondentes.
 Se forem removidos, a cobertura geral aumenta sem nenhuma outra mudança.
+
+\chapter{Cronograma de execução}
+\label{ap:cronograma}
+
+Este apêndice registra como o trabalho foi executado no TCC 2, no período letivo de 10/08 a 14/12/2026.
+A análise da linha de base (Seção~\ref{sec:analise-inicial}) foi realizada antes desse período, em 19/06/2026.
+As datas foram reconstituídas a partir do histórico de \textit{commits} dos repositórios e, em parte, são aproximadas.
+A Tabela~\ref{tab:cronograma} apresenta as atividades e os períodos em que foram realizadas.
+
+\begin{table}[htb]
+	\centering
+	\footnotesize
+	\caption{Cronograma de execução do TCC 2}
+	\label{tab:cronograma}
+	\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{10.8cm}}
+		\hline
+		\textbf{Período} & \textbf{Atividade} \\
+		\hline
+		Agosto & Revisão do escopo e priorização das unidades de código (Seção~\ref{sec:criterios-priorizacao}). \\
+		Agosto a 11/09 & Implementação dos testes do Grupo 1 (lógica em JavaScript) e registro das métricas. \\
+		11/09 a 15/10 & Implementação dos testes do Grupo 2 (componentes, \textit{layout} e App) e registro das métricas. \\
+		16/10 a 09/11 & Implementação dos testes do Grupo 3 (páginas) e registro das métricas. \\
+		09/11 a 25/11 & Redação dos resultados, dos testes de caracterização, da discussão e do encerramento. \\
+		16/11 a 20/11 & Redação do guia de testes (\texttt{docs/TESTES.md}), reproduzido no Apêndice~\ref{ap:guia-testes}. \\
+		29/11 a dezembro & Revisão do texto pelo orientador e ajustes. \\
+		Dezembro & Entrega da versão final e defesa. \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor.}
+\end{table}
 
 \end{apendicesenv}

@@ -3,8 +3,14 @@
 
 \section{Natureza da pesquisa}
 
-A metodologia adotada neste trabalho é de natureza \textbf{exploratória}, com foco em diagnóstico e melhoria incremental da cobertura de testes no AgroMart \textit{Web}.
-Assim, o estudo não se caracteriza como experimento controlado, pois não há manipulação de grupos, variáveis independentes e dependentes ou comparação estatística entre tratamentos.
+Segundo \citeonline{wazlawick2014metodologia}, quanto aos objetivos, uma pesquisa pode ser exploratória, descritiva ou explicativa.
+A pesquisa exploratória é indicada quando há pouco conhecimento sistematizado sobre o objeto de estudo:
+o pesquisador não parte necessariamente de uma hipótese definida e examina o fenômeno para identificar problemas ainda pouco conhecidos.
+
+A metodologia adotada neste trabalho é de natureza \textbf{exploratória}, com foco em diagnóstico e melhoria incremental da cobertura de testes no Agromart \textit{Web},
+cujo código não havia sido analisado quanto à qualidade e à testabilidade.
+O estudo também não se caracteriza como pesquisa experimental, que exige a manipulação controlada de variáveis:
+não há grupos de controle, variáveis independentes e dependentes ou comparação estatística entre tratamentos.~\cite{wazlawick2014metodologia}
 
 A execução do trabalho é organizada em ciclos de diagnóstico e intervenção técnica, descritos no Capítulo~\ref{cap:solucao}.
 Dessa forma, os resultados apresentados representam evidências de evolução técnica obtidas durante a exploração do problema e a aplicação de incrementos de teste.
@@ -17,16 +23,18 @@ Nesses casos, a literatura cinza foi utilizada como fonte complementar à litera
 
 \section{Ferramentas}
 
-As ferramentas utilizadas neste trabalho foram selecionadas para cobrir análise de qualidade, implementação de testes e versionamento do código no contexto do AgroMart \textit{Web}.
+As ferramentas utilizadas neste trabalho foram selecionadas para cobrir análise de qualidade, implementação de testes e versionamento do código no contexto do Agromart \textit{Web}.
 
 \begin{itemize}
 	\item \textbf{SonarQube}: utilizado para análise estática e acompanhamento de métricas de qualidade, com foco em cobertura de testes, más práticas de código (\textit{code smells}), duplicidade e indicadores de manutenibilidade~\cite{sonarqube};
-	\item \textbf{Vue.js}: \textit{framework} JavaScript utilizado no desenvolvimento do AgroMart \textit{Web}, em conjunto com o Vuetify (componentes de interface), o Vue Router (rotas) e o Pinia (gerenciamento de estado), o que define a estrutura das unidades a serem testadas;
-	\item \textbf{Jest}: utilizado como executor de testes, asserções e coleta de cobertura no projeto, por meio dos \textit{scripts} \textit{test} e \textit{test:coverage};
-	\item \textbf{Vue Test Utils}: biblioteca oficial para testes de componentes Vue, utilizada para montar os componentes em um ambiente de navegador simulado (\textit{jsdom}) e interagir com eles durante os testes;
+	\item \textbf{Vue.js}: \textit{framework} JavaScript utilizado no desenvolvimento do Agromart \textit{Web} (versão 3.5.38), em conjunto com o Vuetify 3.12.8 (componentes de interface), o Vue Router 4.6.4 (rotas) e o Pinia 3.0.4 (gerenciamento de estado), o que define a estrutura das unidades a serem testadas;
+	\item \textbf{Jest} (versão 29.7.0): utilizado como executor de testes, asserções e coleta de cobertura no projeto, por meio dos \textit{scripts} \textit{test} e \textit{test:coverage};
+	\item \textbf{Vue Test Utils} (versão 2.4.11): biblioteca oficial para testes de componentes Vue, utilizada para montar os componentes em um ambiente de navegador simulado (\textit{jsdom}, versão 20.0.3) e interagir com eles durante os testes;
 	\item \textbf{Git e GitHub}: utilizados para controle de versão, organização das contribuições e revisão das alterações por meio de \textit{pull requests};
-	\item \textbf{GitHub Actions}: utilizado para automatizar etapas de integração contínua, como execução de testes e validações a cada \textit{push} ou \textit{pull request}.
+	\item \textbf{GitHub Actions}: utilizado para automatizar etapas de Integração Contínua , como execução de testes e validações a cada \textit{push} ou \textit{pull request}.
 \end{itemize}
+
+As versões indicadas são as registradas no arquivo \texttt{package-lock.json} do repositório \textit{interface-web} ao final deste trabalho.
 
 Além dessas ferramentas, também foram utilizados os scripts nativos do projeto para execução local dos testes e validação incremental das alterações.
 
@@ -40,107 +48,8 @@ A ferramenta também oferece métricas como cobertura de testes, complexidade ci
 É uma plataforma \textit{web} robusta, com suporte multilíngue, integração com diversas ferramentas de desenvolvimento e versionamento como GitHub, Jenkins e GitLab,
 com capacidade de personalização das regras de análise~\cite{sonarqube}.
 
-Neste trabalho, a ferramenta é utilizada na sua versão em nuvem, o SonarCloud, para gerar relatórios do repositório \textit{interface-web} do AgroMart.
+{\sloppy Neste trabalho, a ferramenta é utilizada na sua versão em nuvem, o SonarQube Cloud (anteriormente denominado SonarCloud), para gerar relatórios do repositório \textit{interface-web} do Agromart.
+Por simplicidade, o texto se refere a ela apenas como SonarQube.\par}
 Do ponto de vista da SQuaRE, ela atua como ferramenta de apoio à avaliação (divisão 2504n): aplica automaticamente medidas da divisão 2502n sobre o código,
 mas cabe ao desenvolvedor interpretar os resultados gerados~\cite{iso25000guide}.
 Com eles, é possível explorar as métricas do repositório de forma visual e quantitativa, entender onde se encontram os problemas do projeto e definir em quais focar.
-
-\subsection{Ferramentas e a arquitetura do AgroMart \textit{Web}}
-\label{sec:ferramentas-arquitetura}
-
-O AgroMart \textit{Web} é uma aplicação de página única desenvolvida em Vue 3, cujo código-fonte, na pasta \texttt{src/}, se organiza em três camadas (Figura~\ref{fig:arquitetura}).
-As páginas são as telas completas da aplicação, os componentes e \textit{layouts} são partes reutilizáveis da interface, construídas com o Vuetify
-e a lógica em JavaScript reúne a configuração das rotas (Vue Router), o gerenciamento de estado (Pinia), os serviços de comunicação com a API (Axios) e funções utilitárias.
-Os dados exibidos vêm da API do AgroMart, desenvolvida em Strapi em um repositório separado, que está fora do escopo deste trabalho.
-
-\begin{figure}[htb]
-	\centering
-	\begin{tikzpicture}[
-		font=\footnotesize,
-		camada/.style={draw, rounded corners=2pt, text width=5.6cm, minimum height=1.25cm, align=center, fill=white},
-		teste/.style={draw, rounded corners=2pt, text width=4.4cm, minimum height=1.25cm, align=center, fill=black!12},
-		etapa/.style={draw, rounded corners=2pt, text width=2.25cm, minimum height=1.25cm, align=center, fill=white, inner sep=3pt},
-		novo/.style={fill=black!12},
-		seta/.style={-{Stealth[length=2mm]}, thick},
-		grupo/.style={draw, dashed, rounded corners=4pt, inner sep=7pt},
-		rotulo/.style={font=\footnotesize\bfseries, anchor=south west, inner sep=2pt}
-	]
-		% Camadas da aplicação
-		\node[camada] (pag)  at (0,0)    {\textbf{Páginas} (\texttt{pages/})\\Vue 3 + Vuetify};
-		\node[camada] (comp) at (0,-1.8) {\textbf{Componentes e \textit{layouts}}\\(\texttt{components/}, \texttt{layouts/})\\Vue 3 + Vuetify};
-		\node[camada] (log)  at (0,-3.6) {\textbf{Lógica em JavaScript}\\rotas (Vue Router), estado (Pinia),\\serviços (Axios) e utilitários};
-		\draw[seta] (pag) -- node[right] {usa} (comp);
-		\draw[seta] (comp) -- node[right] {usa} (log);
-		\node[grupo, fit=(pag)(comp)(log)] (app) {};
-		\node[rotulo] at (app.north west) {AgroMart \textit{Web} (\texttt{src/})};
-
-		% API externa
-		\node[camada, dashed, text width=2.8cm] (api) at (0,-5.9) {API Strapi\\(fora do escopo)};
-		\draw[seta] (log) -- node[right, pos=0.6] {HTTP} (api);
-
-		% Suíte de testes
-		\node[teste] (g3) at (7.6,0)    {\textbf{Grupo 3}\\testes das páginas};
-		\node[teste] (g2) at (7.6,-1.8) {\textbf{Grupo 2}\\testes dos componentes};
-		\node[teste] (g1) at (7.6,-3.6) {\textbf{Grupo 1}\\testes da lógica};
-		\node[teste] (sim) at (7.6,-5.9) {Simulações da API\\e funções auxiliares};
-		\node[grupo, fit=(g3)(g1)(sim)] (testes) {};
-		\node[rotulo] at (testes.north west) {Suíte de testes (\texttt{tests/unit/})};
-		\node[font=\scriptsize, anchor=north] at (testes.south) {Jest + Vue Test Utils (\textit{jsdom})};
-		\draw[seta] (g3) -- node[above] {testa} (pag);
-		\draw[seta] (g2) -- node[above] {testa} (comp);
-		\draw[seta] (g1) -- node[above] {testa} (log);
-		\draw[seta, dashed] (sim) -- node[above] {substitui} (api);
-
-		% Integração contínua
-		\node[etapa]       (s1) at (-2.6,-8.9) {Instalação\\(\texttt{npm install})};
-		\node[etapa, novo] (s2) at (0.15,-8.9) {Verificação\\de estilo (\textit{lint})};
-		\node[etapa, novo] (s3) at (2.9,-8.9)  {Testes (Jest)\\com cobertura};
-		\node[etapa]       (s4) at (5.65,-8.9) {Geração da\\versão (\textit{build})};
-		\node[etapa, novo] (s5) at (8.4,-8.9)  {Análise no\\SonarCloud};
-		\draw[seta] (s1) -- (s2);
-		\draw[seta] (s2) -- (s3);
-		\draw[seta] (s3) -- (s4);
-		\draw[seta] (s4) -- (s5);
-		\node[grupo, fit=(s1)(s5)] (ci) {};
-		\node[rotulo] at (ci.north west) {GitHub Actions (\texttt{ci.yml}), a cada \textit{push} ou \textit{pull request}};
-		\draw[seta] (s3.south) -- (2.9,-10.5) -- node[below] {relatório \texttt{lcov.info}} (7.9,-10.5) -- (7.9,-9.53);
-
-		% Resultado
-		\node[teste, text width=6cm] (sonar) at (6.1,-12) {\textbf{SonarCloud}: métricas, cobertura\\e portão de qualidade,\\exibidos no \textit{pull request}};
-		\draw[seta] (8.9,-9.53) -- (8.9,-11.37);
-	\end{tikzpicture}
-	\caption[Arquitetura do AgroMart \textit{Web} e ferramentas deste trabalho]{Arquitetura do AgroMart \textit{Web} e relação com as ferramentas deste trabalho. Os elementos em cinza foram introduzidos neste trabalho}
-	\label{fig:arquitetura}
-\end{figure}
-
-A contribuição deste trabalho se encaixa nessa arquitetura em dois pontos.
-O primeiro é a suíte de testes, na pasta \texttt{tests/unit/}, cuja organização espelha as camadas da aplicação:
-cada camada tem seus próprios testes, escritos com Jest e Vue Test Utils e executados em um navegador simulado (\textit{jsdom}).
-Como os testes não dependem da API real, as chamadas a ela são substituídas por simulações, que, junto com funções auxiliares para montar componentes e páginas, são compartilhadas entre os grupos.
-A ordem dos grupos, da lógica para as páginas, é justificada na Seção~\ref{sec:criterios-priorizacao}.
-
-O segundo ponto é a integração contínua, o repositório já contava com um fluxo do GitHub Actions que instalava as dependências e gerava a versão de produção da aplicação a cada \textit{push} ou \textit{pull request}.
-Foram acrescentadas nesse fluxo a verificação de estilo, a execução dos testes com coleta de cobertura e a análise no SonarCloud.
-O Jest gera o relatório de cobertura (\texttt{lcov.info}), que o SonarCloud importa e combina com a análise estática do código, como descrito na Seção~\ref{sec:limitacoes-estatica} e
-o resultado, incluindo a avaliação do portão de qualidade, é exibido no próprio \textit{pull request}.
-
-\section{Cronograma}
-
-A Tabela a seguir apresenta o cronograma planejado para o TCC 2, considerando o período letivo de 10/08 a 14/12/2026.
-
-\begin{table}[h]
-\centering
-\caption{Cronograma de execução do TCC 2}
-\begin{tabular}{|c|p{10cm}|}
-\hline
-\textbf{Período} & \textbf{Atividade} \\ \hline
-10/08 a 23/08 & Planejamento do TCC 2, revisão do escopo e configuração inicial do ambiente de análise e testes. \\ \hline
-24/08 a 13/09 & Revisão dos resultados já obtidos no SonarQube, atualização da linha de base e priorização das unidades fundamentais para incremento de testes. \\ \hline
-14/09 a 11/10 & Implementação do primeiro ciclo de testes unitários, execução local e em CI, com registro dos resultados parciais de cobertura. \\ \hline
-12/10 a 01/11 & Implementação do segundo ciclo de testes unitários, refinamento de casos de teste e reavaliação das métricas de qualidade. \\ \hline
-02/11 a 15/11 & Consolidação da documentação de desenvolvimento com diretrizes de testes e organização dos artefatos de evidência técnica. \\ \hline
-16/11 a 30/11 & Análise comparativa dos resultados (antes/depois), discussão dos ganhos obtidos e redação dos capítulos finais. \\ \hline
-01/12 a 10/12 & Revisão final do texto completo, ajustes de formatação, referências e validação de consistência geral do documento. \\ \hline
-11/12 a 14/12 & Fechamento do trabalho, preparação para entrega/defesa e submissão da versão final. \\ \hline
-\end{tabular}
-\end{table}

@@ -1,7 +1,7 @@
 \chapter{Fundamentação teórica}
 
 Ao longo deste capítulo serão descritos tópicos importantes para o entendimento deste trabalho.
-Os conceitos apresentados serão: (i) Comunidade que Sustenta a Agricultura, (ii) SQuaRE, (iii) testes de software,
+Os conceitos apresentados serão: (i) Comunidade que Sustenta a Agricultura, (ii) Requisitos e Avaliação da Qualidade de Produtos de Software (SQuaRE, do inglês \textit{Software product Quality Requirements and Evaluation}), (iii) testes de software,
 (iv) cobertura de testes e (v) análise estática.
 
 \section{Comunidade que Sustenta a Agricultura}
@@ -16,37 +16,54 @@ Como apresentado no Capítulo~1, esse grupo reúne a maior parte dos estabelecim
 
 \subsection{Definição de CSA}
 
+{\sloppy
 A Comunidade que Sustenta a Agricultura (CSA) é um modelo em que consumidores e agricultores
 se organizam em uma comunidade para manter a produção agrícola local, familiar e diversificada.
 Em vez de comprar cada alimento, os consumidores apoiam de forma contínua a produção como um todo e recebem, em troca, os alimentos colhidos.
-Essa mudança é resumida como a passagem da cultura do preço para a cultura do apreço,
-não se paga por cada produto, mas pela possibilidade de o alimento existir~\cite{redecsabrasil}.
+Essa mudança é resumida como a passagem da cultura do preço para a cultura do apreço:
+não se paga por cada produto, mas pela possibilidade de o alimento existir~\cite{junqueira2018csa, redecsabrasil, sousajunior2023csa}.\par}
 
-No Brasil, o modelo é difundido pela Rede CSA Brasil, que iniciou seus trabalhos em 2011
+Segundo \citeonline{sousajunior2023csa}, a primeira CSA do Brasil foi criada no bairro Demétria, em Botucatu (SP).
+O modelo é difundido pela Rede CSA Brasil, que iniciou seus trabalhos em 2011
 com o objetivo de proteger pequenas propriedades agrícolas por meio da formação de CSAs em diferentes localidades~\cite{redecsabrasil}.
 
 \subsection{Modelo de funcionamento}
 
 Na CSA, as necessidades do agricultor são sustentadas por um apoio frequente dos consumidores,
-o que dá ao agricultor estabilidade para diversificar o cultivo e reduz sua dependência da venda de cada colheita.
+o que dá ao agricultor estabilidade para diversificar o cultivo e reduz sua dependência da venda de cada colheita~\cite{junqueira2018csa}.
 Em contrapartida, os consumidores aceitam os alimentos da época, de acordo com o que a produção oferece~\cite{redecsabrasil}.
+Com isso, os consumidores assumem parte dos riscos econômicos da produção: o valor da cota é fixo,
+mas a quantidade de alimentos entregue varia conforme as condições climáticas e eventuais acidentes meteorológicos~\cite{junqueira2018csa}.
+Nas CSAs estudadas por \citeonline{junqueira2018csa}, há ainda um fundo de reserva, formado por contribuições adicionais dos consumidores,
+para cobrir perdas e imprevistos da produção.
 
-A distribuição é feita sem intermediários: na maior parte das vezes, os próprios agricultores levam os alimentos até pontos de retirada,
-organizados pelos consumidores ligados a cada local.
+A venda é direta, sem intermediários, e, na maior parte das vezes, os próprios agricultores levam as cestas semanais até pontos de retirada,
+organizados pelos consumidores ligados a cada local e chamados, no Distrito Federal, de pontos de convivência~\cite{junqueira2018csa, sousajunior2023csa}.
 Cada CSA atende a um número limitado de pessoas e, ao atingir sua capacidade, incentiva a formação de uma nova CSA.
-A gestão é compartilhada entre agricultores e consumidores, e os recursos permanecem na própria região, fortalecendo a economia local~\cite{redecsabrasil}.
+Dessa forma, o modelo se expande por meio de várias comunidades locais, e os recursos permanecem na própria região, fortalecendo a economia local~\cite{redecsabrasil}.
+
+Dentro de cada comunidade, a gestão é compartilhada entre agricultores e consumidores~\cite{redecsabrasil}.
+As decisões são tomadas em assembleias periódicas, nas quais ambos têm o mesmo poder de voto.
+Nelas se definem, por exemplo, quais alimentos serão cultivados em cada temporada, como ajustar a produção à sazonalidade
+e, a partir dos custos de produção apresentados pelos agricultores, o valor das cotas~\cite{junqueira2018csa}.
 
 \subsection{Agricultores e coagricultores}
 
 O modelo envolve dois papéis.
-O agricultor é responsável pela produção, em geral sem agrotóxicos e com cuidado ambiental, e recebe uma remuneração estável e justa pelo seu trabalho.
-O coagricultor é o consumidor que se torna corresponsável pela produção:
-ele contribui periodicamente para sustentar o agricultor, recebe parte da colheita e participa da organização dos pontos de retirada e da gestão da comunidade~\cite{redecsabrasil}.
-%É para apoiar essa relação, gerenciando agricultores, coagricultores, cestas e entregas, que o AgroMart foi criado~\cite{lucas2021agromart}.
+O agricultor é responsável pela produção, em geral sem agrotóxicos e com cuidado ambiental~\cite{sousajunior2023csa}.
+Ao formar uma CSA, ele passa a planejar a produção de acordo com a demanda da comunidade, o que costuma levar à diversificação e ao aumento dos cultivos;
+em algumas CSAs, os coagricultores são consultados a cada ciclo sobre os alimentos que gostariam de receber~\cite{sousajunior2023csa}.
+
+Para a Rede CSA Brasil (\citeyear{redecsabrasil}), o coagricultor é o consumidor que se torna corresponsável pela produção.
+Além de pagar a cota, ele pode assumir tarefas da comunidade: em algumas CSAs, os coagricultores se revezam na entrega das cestas nos pontos de convivência
+e formam comissões que acolhem novos membros e os orientam sobre o funcionamento e os princípios da CSA.
+Na prática, porém, essa participação varia, e estudos no Distrito Federal observaram baixo envolvimento de parte dos coagricultores nas atividades de gestão,
+que acabam concentradas em um pequeno grupo~\cite{sousajunior2023csa}.
+%É para apoiar essa relação, gerenciando agricultores, coagricultores, cestas e entregas, que o Agromart foi criado~\cite{lucas2021agromart}.
 
 \section{SQuaRE}
 
-Nascida da junção e revisão de duas normas anteriores, a ISO/IEC 9126, sobre a qualidade do produto de software~\cite{iso9126},
+Nascida da junção e revisão de duas normas anteriores, a \textit{International Organization for Standardization/International Electrotechnical Commission} (ISO/IEC) 9126, sobre a qualidade do produto de software~\cite{iso9126},
 e a ISO/IEC 14598, sobre a avaliação do produto de software~\cite{iso14598}, ambas que possuíam uma normativa complementar uma a outra, a primeira definia o modelo de qualidade e as medidas e a segunda, o processo de avaliação.
 No entanto, cada uma era mantida e revisada de forma independente, e esses ciclos de vida separados criaram inconsistências entre as duas,
 com o intuito de resolver esse problema e reunir os dois conjuntos em uma série única foi criada a série ISO/IEC 25000, também denominada SQuaRE.
@@ -229,7 +246,7 @@ Na prática, portanto, a cobertura é a razão entre a soma de linhas e condiç�
 
 Não existe número mágico ideal para a cobertura e tampouco é esperado que um projeto alcance os 100\%.
 A resposta de quanto um projeto precisa atender varia de projeto a projeto e nunca é um valor fixo,
-ele depende de diversos fatores como a complexidade dos requisitos, quão crítico é a testagem, datas de entrega, entre outros.
+ele depende de diversos fatores como a complexidade dos requisitos, quão crítica é a testagem, datas de entrega, entre outros.
 Também deve-se monitorar a evolução dos valores de cobertura e verificar código não testado para entender se é relevante
 e se não possui uma dificuldade alta de ser testado e com isso pesar se deve ser ignorado~\cite{valente2020engenharia}.
 
@@ -242,7 +259,7 @@ acompanhada de ao menos um teste e a cobertura tende a ser mais ampla~\cite{somm
 %não testados e avaliar se são relevantes e também se não possuem uma dificuldade elevada para ser testados.~\cite{valente2020engenharia}.
 
 Dito isso, cobertura de testes não é o mesmo que qualidade de testes, é muito fácil alcançar uma cobertura alta com testes de baixa qualidade.
-Por exemplo, testes que buscam por erros que não acontecem com frequência tem pouco impacto na qualidade do código, mas podem ser utilizados para subir a porcentagem de cobertura do código,
+Por exemplo, testes que buscam por erros que não acontecem com frequência têm pouco impacto na qualidade do código, mas podem ser utilizados para subir a porcentagem de cobertura do código,
 por isso é preciso criar testes que sejam bem pensados e mais relevantes para a qualidade do código~\cite{fowler2012test}.
 
 O SonarQube adota, por padrão, o portão de qualidade (\textit{quality gate}) denominado \textit{Sonar way}, isto é, o conjunto de condições que o código precisa atender para ser aprovado na análise. Esse portão é recomendado pela própria ferramenta, já vem configurado nela e não pode ser alterado, visto, contudo, que o usuário pode criar seus próprios portões.
@@ -318,13 +335,13 @@ Dessa forma, análise estática e testes são complementares: a primeira avalia 
 \label{sec:consideracoes-fundamentacao}
 
 Os conceitos apresentados neste capítulo servem de base para a proposta descrita no Capítulo~\ref{cap:solucao}.
-A Comunidade que Sustenta a Agricultura situa o domínio do AgroMart e mostra por que é importante que o sistema continue confiável e fácil de evoluir.
+A Comunidade que Sustenta a Agricultura situa o domínio do Agromart e mostra por que é importante que o sistema continue confiável e fácil de evoluir.
 A SQuaRE, por meio da ISO/IEC 25010, fornece o modelo de qualidade que orienta o trabalho,
 entre as características de qualidade de produto, o foco está na manutenibilidade e, dentro dela, na testabilidade, cuja medida acompanhada é a cobertura de testes.
 
 Os testes de software são o meio de intervenção.
-A cobertura, indica quais linhas e condições ainda não foram exercitadas e orienta tanto a priorização das unidades a testar quanto a meta de 80\% adotada a partir do \textit{Sonar way}.
-Como o AgroMart \textit{Web} não tinha testes, ele se enquadra na definição de código legado de Feathers, por isso, os testes de caracterização (Seção~\ref{sec:testes-caracterizacao}) permitem registrar o comportamento atual sem alterar o código e mantêm a ampliação da cobertura separada da correção de defeitos.
+A cobertura indica quais linhas e condições ainda não foram exercitadas e orienta tanto a priorização das unidades a testar quanto a meta de 80\% adotada a partir do \textit{Sonar way}.
+Como o Agromart \textit{Web} não tinha testes, ele se enquadra na definição de código legado de Feathers, por isso, os testes de caracterização (Seção~\ref{sec:testes-caracterizacao}) permitem registrar o comportamento atual sem alterar o código e mantêm a ampliação da cobertura separada da correção de defeitos.
 
 Por fim, a análise estática define o instrumento de medição e seus limites.
 A ferramenta utilizada reúne métricas estruturais, como as complexidades ciclomática e cognitiva, que descrevem o estado do projeto na linha de base

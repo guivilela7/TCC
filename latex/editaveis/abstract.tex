@@ -1,17 +1,20 @@
 \begin{resumo}[Abstract]
  \begin{otherlanguage*}{english}
-   This work investigates the low test coverage in AgroMart Web and its impacts on maintainability and on the safe evolution of the application.
+   This work investigated the low test coverage in Agromart \textit{Web} and its impacts on maintainability and on the safe evolution of the application.
    The initial diagnosis, supported by SonarQube, identified coverage of only 0.5\%, with 2,186 eligible lines and 14 lines covered by tests,
-   indicating a high risk of regressions during code changes. Given this scenario, the objective of the study is to improve the project's internal
-   quality through the progressive expansion of unit tests in fundamental system units. The adopted methodology is exploratory, structured in cycles of diagnosis,
-   unit prioritization, test implementation, metric assessment, and consolidation of practices in development documentation.
-   As a result, the work establishes a technical baseline and an evidence-driven continuous improvement flow, integrating static analysis,
-   test execution, and systematic monitoring of quality indicators. It is concluded that the proposed strategy provides a feasible path
-   to sustainably increase test coverage and reduce maintenance risks in the context of AgroMart Web's collaborative evolution.
+   which indicated a high risk of regressions during code changes.
+   Given this scenario, the objective of the study was to improve the project's internal quality through the progressive expansion of test coverage.
+   The adopted methodology was exploratory, organized in cycles of diagnosis, unit prioritization, test implementation,
+   metric monitoring, and documentation for future contributions.
+   The tests were implemented in three cycles: first the JavaScript logic, then the components and, finally, the application pages.
+   As a result, test coverage increased from 0.5\% to 88.0\%, above the 80\% target, and the test suite grew from one to 463 tests.
+   In addition, 32 characterization tests recorded behaviors different from the expected ones, including 13 defects and 16 simulated or incomplete features.
+   It is concluded that the adopted strategy made it possible to raise coverage in a planned and measurable way, leaving Agromart \textit{Web} in a condition to be changed more safely,
+   and that the testing guide produced establishes criteria for new contributions to maintain this level.
 
    \vspace{\onelineskip}
  
    \noindent 
-   \textbf{Key-words}: software quality. test coverage. unit testing. AgroMart.
+   \textbf{Keywords}: software quality. test coverage. unit testing. Agromart.
  \end{otherlanguage*}
 \end{resumo}
